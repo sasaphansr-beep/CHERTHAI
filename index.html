@@ -556,7 +556,7 @@
       }, 100);
     };
     window.escapeHTML = function(str) {
-      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])) : '';
+      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
     };
   </script>
 
@@ -780,8 +780,8 @@
       let text = "<b>เวลาเปิด-ปิดวันนี้:</b><br>";
       if (dayOfWeek >= 2 && dayOfWeek <= 4) text += "• 12:00-15:00 / 18:00-22:30";
       else if (dayOfWeek === 5) text += "• 12:00-15:00 / 18:00-23:00";
-      else if (dayOfWeek === 6) text += "• 12:00-23:00 (เปิดยาว)";
-      else if (dayOfWeek === 0) text += "• 12:00-22:00";
+      else if (dayOfWeek === 6) text += "• 12:00-17:59 / 18:00-23:00";
+      else if (dayOfWeek === 0) text += "• 12:00-17:59 / 18:00-22:00";
       else text += "• 🔴 ร้านหยุดวันจันทร์";
       document.getElementById('today-hours-badge').innerHTML = text;
     }
@@ -923,7 +923,7 @@
       
       const sessionBookings = dateBookings.filter(b => {
         const bStart = timeToMinutes(b.bookingTime);
-        const isLunch = bStart < (17 * 60); 
+        const isLunch = bStart < (18 * 60); 
         return currentSession === 'lunch' ? isLunch : !isLunch;
       });
 
