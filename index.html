@@ -556,7 +556,7 @@
       }, 100);
     };
     window.escapeHTML = function(str) {
-      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
+      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])) : '';
     };
   </script>
 
@@ -638,7 +638,7 @@
       const d = new Date(parts[0], parts[1] - 1, parts[2]);
       const day = d.getDay();
 
-      if (day === 1) return null; // วันจันทร์หยุด
+      if (day === 1) return null;
 
       let openTime = "12:00";
       let closeTime = "22:00";
@@ -1195,7 +1195,6 @@
       if (bookingId) { try { await setDoc(doc(db, "cher_thai_restaurant_system", bookingId), { status: 'left', assignedTables: [] }, { merge: true }); } catch (err) { console.error(err); } }
     });
 
-    // 🪑 จัดโต๊ะ (เลือกได้ทั้ง Seated และ Partial Seated)
     window.seatCustomer = async function(docId, tableNamesArr, forceMode = null) {
       const targetBooking = globalAllBookings.find(b => b.id === docId);
       if (!targetBooking) return;
@@ -1231,7 +1230,6 @@
       try { await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true }); } catch (err) { console.error(err); }
     };
 
-    // 🔵 -> 🟢 เปลี่ยนจาก Partial Seated เป็น Seated เมื่อมากันครบ
     window.completePartialSeating = async function(docId) {
       const targetBooking = globalAllBookings.find(b => b.id === docId);
       if (!targetBooking) return;
@@ -1260,7 +1258,6 @@
       } catch (err) { console.error(err); }
     };
 
-    // 🌟 รองรับการลากการ์ดไปวางในทุกหมวดหมู่ (Upcoming / Late / Partial Seated / Seated / Left / No Show / Canceled)
     document.querySelectorAll('.drop-target').forEach(zone => {
       zone.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -1494,9 +1491,6 @@
       } catch (err) { console.error(err); }
     };
 
-    // ==========================================
-    // EVENT LISTENERS ฐานข้อมูล (Firestore Live Updates)
-    // ==========================================
     onSnapshot(collection(db, "cher_thai_store_closures"), (snapshot) => {
       globalClosedDates = {};
       const closureListBody = document.getElementById('closure-list-body'); closureListBody.innerHTML = '';
@@ -1515,10 +1509,8 @@
       if (document.getElementById('customer-page').classList.contains('active')) { window.renderCustomerTable(); }
     });
 
-    // 🌟 เริ่มต้นทำงานทันทีที่โหลดเว็บ
     window.goToNow();
 
-    // Loop อัปเดต UI เบื้องหลังเงียบๆ
     setInterval(() => { renderAll(); }, 10000);
   </script>
 </body>
