@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+  <title>Cher Thai Eatery - Ultimate Management System</title>
+  <script src="https://bernardo-castilho.github.io/DragDropTouch/DragDropTouch.js"></script>
+  <style>
+    /* =========================================
+       1. CORE STYLES & LAYOUT
+       ========================================= */
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; margin: 0; display: flex; min-height: 100vh; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; color: #1e293b; }
+    h1, h2 { color: #0f172a; margin-top: 0; font-size: 18px; }
+    .main-content { flex: 1; padding: 15px; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; }
+    .page-section { display: none; flex: 1; flex-direction: column; }
+    .page-section.active { display: flex; }
+    .main-container { display: flex; flex-wrap: wrap; gap: 15px; }
+    .panel-box { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+
+    /* =========================================
+       2. SIDEBAR NAVIGATION
+       ========================================= */
+    .sidebar { width: 220px; background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.3s ease; position: relative; z-index: 100; }
+    .sidebar.collapsed { width: 60px; }
+    .sidebar-brand { padding: 15px 10px; font-size: 14px; font-weight: bold; background-color: #020617; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: space-between; }
+    .sidebar.collapsed .sidebar-brand-text { display: none; }
+    .toggle-btn { background: #1e293b; border: none; color: #cbd5e1; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .toggle-btn:hover { background: #334155; }
+    .sidebar-menu { list-style: none; padding: 5px 0; margin: 0; flex: 1; overflow: hidden; }
+    .sidebar-item { padding: 12px 15px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 10px; transition: background 0.2s; white-space: nowrap; color: #cbd5e1; }
+    .sidebar-item:hover { background-color: #1e293b; color: #ffffff; }
+    .sidebar-item.active { background-color: #334155; color: #ffffff; font-weight: bold; border-left: 4px solid #94a3b8; }
+    .sidebar.collapsed .sidebar-text, .sidebar.collapsed .sidebar-footer { display: none; }
+    .sidebar-footer { padding: 12px; font-size: 10px; color: #64748b; border-top: 1px solid #1e293b; white-space: nowrap; overflow: hidden; }
+
+    /* =========================================
+       3. TOP ACTION BAR
+       ========================================= */
+    .date-bar { background: #ffffff; padding: 10px 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0; border: 1px solid #e2e8f0; }
+    .date-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .date-bar-left input[type="date"], .layout-date-picker { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-weight: bold; color: #1e293b; cursor: pointer; background: #f8fafc; }
+    .summary-badge { background: #f1f5f9; color: #334155; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid #cbd5e1; }
+    .store-closed-banner { display: none; background-color: #334155; color: white; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 15px; border: 1px solid #1e293b; }
+
+    /* =========================================
+       4. FORMS & INPUTS
+       ========================================= */
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; color: #334155; }
+    input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #f8fafc; -webkit-appearance: none; }
+    button.save-btn { width: 100%; background-color: #0f172a; color: white; border: none; padding: 10px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
+    button.save-btn:hover { background-color: #334155; }
+    .sr-btn { border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 500; background: #ffffff; color: #334155; transition: all 0.2s; }
+    .sr-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .sr-btn-confirm { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .sr-btn-confirm:hover { background: #334155; }
+    .sr-btn-partial { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .sr-btn-partial:hover { background: #0369a1; }
+    .sr-btn-edit { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+    .sr-btn-edit:hover { background: #e2e8f0; }
+    .sr-btn-cancel { background: #ffffff; color: #64748b; border-color: #cbd5e1; }
+    .sr-btn-cancel:hover { background: #f1f5f9; color: #1e293b; }
+    .sr-btn-delete { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+    .sr-btn-delete:hover { background: #fee2e2; border-color: #ef4444; }
+    
+    .table-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; max-height: 120px; overflow-y: auto; background: #f8fafc; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .table-checkbox-item { display: inline-block; position: relative; }
+    .table-checkbox-item input[type="checkbox"] { display: none; }
+    .table-checkbox-item span { display: flex; align-items: center; justify-content: center; padding: 5px 2px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 11px; font-weight: bold; color: #334155; cursor: pointer; }
+    .table-checkbox-item input[type="checkbox"]:checked + span { background-color: #0f172a; color: #ffffff; border-color: #020617; }
+
+    /* =========================================
+       5. TIMELINE & CARDS
+       ========================================= */
+    .timeline-container { 
+      background: white; 
+      border-radius: 8px; 
+      overflow: auto;
+      max-height: calc(100vh - 220px);
+      border: 1px solid #e2e8f0; 
+    }
+    table.timeline-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.timeline-table th, table.timeline-table td { border: 1px solid #e2e8f0; padding: 8px; vertical-align: middle; }
+    table.timeline-table th { background-color: #0f172a; color: white; font-weight: bold; text-align: center; position: sticky; top: 0; z-index: 2; }
+    .table-label { background-color: #f1f5f9; font-weight: bold; text-align: center; width: 80px; font-size: 13px; color: #334155; }
+    
+    .timeline-card { background-color: #334155; color: white; padding: 6px 10px; border-radius: 5px; font-weight: 500; margin-bottom: 4px; position: relative; font-size: 12px; display: inline-block; margin-right: 6px; cursor: grab; border-left: 3px solid #94a3b8; }
+    .timeline-card:active { cursor: grabbing; }
+
+    .availability-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .availability-card { background: white; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #475569; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; border-top: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+    .availability-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left-color: #0f172a; }
+
+    /* =========================================
+       6. QUEUE SIDEBAR
+       ========================================= */
+    .layout-page-container { display: flex; gap: 15px; flex: 1; }
+    .queue-sidebar { width: 300px; flex-shrink: 0; background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-y: auto; max-height: calc(100vh - 180px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #1e293b; }
+    .queue-sidebar.collapsed { width: 75px; padding: 8px; }
+    .queue-sidebar.collapsed .sr-content, .queue-sidebar.collapsed .checkout-drop-zone, .queue-sidebar.collapsed h3 span:not(.short-title), .queue-sidebar.collapsed .sr-header span:not(.badge-count) { display: none; }
+    .queue-sidebar.collapsed .sr-section { background: #0f172a; border: 1px solid #1e293b; text-align: center; margin-bottom: 4px; }
+    .queue-sidebar.collapsed .sr-header { justify-content: center; padding: 6px; color: #94a3b8; font-size: 11px; }
+
+    .sr-section { margin-bottom: 6px; border-bottom: 1px solid #1e293b; background: #020617; border-radius: 6px; overflow: hidden; border: 1px solid #1e293b; transition: border-color 0.2s; }
+    .sr-section.drag-over { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+    .sr-header { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: bold; color: #94a3b8; cursor: pointer; user-select: none; }
+    .sr-header:hover { background: #1e293b; color: #fff; }
+    .sr-content { padding: 6px; display: none; background: #0f172a; min-height: 30px; }
+    .sr-content.open { display: block; }
+    .queue-item-drag { background-color: #1e293b; border-left: 3px solid #64748b; color: #f8fafc; padding: 6px 8px; border-radius: 4px; font-size: 11px; margin-bottom: 5px; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,0.2); border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155; }
+    .queue-item-drag.late-card { border-left-color: #f97316; background-color: #271a14; }
+    .queue-item-drag.partial-card { border-left-color: #0ea5e9; background-color: #0c2335; }
+    .queue-item-drag.seated-card { border-left-color: #10b981; }
+    .checkout-drop-zone { background: #1e293b; border: 1px dashed #64748b; padding: 10px; border-radius: 6px; text-align: center; color: #cbd5e1; font-weight: bold; font-size: 11px; margin-top: 10px; }
+
+    /* =========================================
+       7. RESTAURANT LAYOUT (ผังร้าน)
+       ========================================= */
+    .restaurant-layout-box { flex: 1; background: white; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; }
+    .restaurant-layout { background: #f8fafc; padding: 15px; border-radius: 8px; position: relative; width: 700px; height: 520px; flex-shrink: 0; margin: 0 auto; border: 1px solid #e2e8f0; }
+
+    .table-box { background: #e2e8f0; border: 1px solid #cbd5e1; color: #334155; border-radius: 6px; padding: 2px; text-align: center; font-weight: bold; font-size: 11px; position: absolute; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; cursor: pointer; overflow-y: auto; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: background-color 0.2s; }
+    .table-box.occupied { background-color: #ffffff; border-color: #94a3b8; }
+    .table-box.partial-occupied { background-color: #f0f9ff; border-color: #0284c7; }
+    .table-box.round { border-radius: 50%; justify-content: center; align-items: center; }
+
+    .table-occupant-chip { color: #ffffff; border-radius: 4px; padding: 2px 4px; font-size: 9px; width: 92%; box-sizing: border-box; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.1); margin-top: 2px; transition: all 0.3s; }
+    
+    .table-occupant-chip.status-green { background-color: #334155; }
+    .table-occupant-chip.status-partial { background-color: #0284c7; border: 1px solid #0369a1; }
+    .table-occupant-chip.status-yellow { background-color: #f59e0b; color: #ffffff; font-weight: bold; border: 1px solid #b45309; text-shadow: 0 1px 1px rgba(0,0,0,0.3); } 
+    .table-occupant-chip.status-red { background-color: #ef4444; color: #ffffff; font-weight: bold; border: 1px solid #b91c1c; text-shadow: 0 1px 1px rgba(0,0,0,0.3); animation: pulseAlert 1.5s infinite; } 
+
+    @keyframes pulseAlert {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); transform: scale(1); }
+      50% { transform: scale(1.05); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
+    }
+
+    @keyframes textBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .bar-box { background: #334155; color: white; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-weight: bold; font-size: 11px; border-radius: 4px; position: absolute; left: 15px; top: 80px; width: 28px; height: 410px; }
+    .gate-box { background: #475569; color: white; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border-radius: 4px; position: absolute; left: 195px; top: 80px; width: 135px; height: 26px; }
+
+    /* =========================================
+       8. MODAL & RESPONSIVE
+       ========================================= */
+    .custom-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 9999; justify-content: center; align-items: center; }
+    .custom-modal { background: white; padding: 24px; border-radius: 12px; width: 390px; max-width: 90vw; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #cbd5e1; animation: modalFadeIn 0.2s ease; }
+    @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media print {
+      body * { visibility: hidden; }
+      #customer-page, #customer-page * { visibility: visible; }
+      #customer-page { position: absolute; left: 0; top: 0; width: 100%; background: white !important; padding: 0 !important; }
+      .sidebar, .date-bar, .store-closed-banner, button { display: none !important; }
+    }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; overflow-y: auto; }
+      .sidebar { position: fixed !important; bottom: 0 !important; left: 0 !important; width: 100% !important; height: 60px !important; flex-direction: row !important; align-items: center !important; justify-content: space-around !important; background-color: #0f172a !important; border-top: 1px solid #1e293b; z-index: 1000 !important; box-shadow: 0 -4px 10px rgba(0,0,0,0.2); }
+      .sidebar-brand, .sidebar-footer, .sidebar .toggle-btn { display: none !important; }
+      .sidebar-menu { display: flex !important; flex-direction: row !important; width: 100% !important; justify-content: space-around !important; padding: 0 !important; margin: 0 !important; }
+      .sidebar-item { flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px !important; font-size: 10px !important; gap: 2px !important; text-align: center; border-left: none !important; color: #94a3b8; }
+      .sidebar-item span:first-child { font-size: 18px !important; }
+      .sidebar-item.active { color: #ffffff !important; background-color: transparent !important; font-weight: bold; }
+      .sidebar-text { display: block !important; font-size: 9px !important; }
+      .main-content { height: auto; padding: 10px; padding-bottom: 75px; overflow: visible; }
+      .layout-page-container { flex-direction: column; }
+      .queue-sidebar { width: 100% !important; max-height: 340px; }
+      .queue-sidebar.collapsed { width: 100% !important; max-height: 50px; }
+      .restaurant-layout-box { width: 100%; box-sizing: border-box; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🌟 Custom Modal ระบบหน้าต่าง Pop-up กลาง -->
+  <div id="app-modal" class="custom-modal-overlay">
+    <div class="custom-modal">
+      <h3 id="app-modal-title" style="margin-top:0; font-size:16px; color:#0f172a; display:flex; align-items:center; gap:8px;"></h3>
+      <div id="app-modal-content" style="font-size:13px; color:#334155; margin-bottom:15px; line-height: 1.5;"></div>
+      <div id="app-modal-input-container" style="margin-bottom: 15px; display: none;">
+        <input type="text" id="app-modal-input" style="text-align: center; font-size: 18px; letter-spacing: 2px; padding: 10px;">
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;" id="app-modal-buttons">
+        <button id="app-modal-btn-cancel" class="sr-btn" style="padding: 6px 14px;">ยกเลิก</button>
+        <button id="app-modal-btn-ok" class="sr-btn sr-btn-confirm" style="padding: 6px 14px; font-weight: bold;">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🗂️ แถบ Sidebar เมนู -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-brand-text">🍽️ Cher Thai Eatery</span>
+      <button class="toggle-btn" onclick="window.toggleSidebar()" title="พับ/ขยายเมนู">◀</button>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-item active" onclick="window.switchPage('availability-page', this)" title="เช็คเวลาโต๊ะว่าง">
+        <span>⏰</span> <span class="sidebar-text">เช็คโต๊ะว่าง</span>
+      </li>
+      <li class="sidebar-item" onclick="window.switchPage('grid-page', this)" title="ระบบจองโต๊ะ">
+        <span>📊</span> <span class="sidebar-text">ระบบจอง</span>
+      </li>
+      <li class="sidebar-item" onclick="window.switchPage('layout-page', this)" title="ผังร้าน & จัดการคิว">
+        <span>🗺️</span> <span class="sidebar-text">ผังร้าน</span>
+      </li>
+      <li class="sidebar-item" onclick="window.switchPage('customer-page', this)" title="ข้อมูลลูกค้า">
+        <span>📋</span> <span class="sidebar-text">ข้อมูลลูกค้า</span>
+      </li>
+      <li class="sidebar-item" onclick="window.checkPasswordAndSwitch(this)" title="ตั้งค่าปิดร้าน">
+        <span>🔒</span> <span class="sidebar-text">ตั้งค่าปิดร้าน</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer" id="today-hours-badge"></div>
+  </div>
+
+  <!-- 🖥️ พื้นที่เนื้อหาหลัก -->
+  <div class="main-content">
+
+    <!-- 📅 แถบเลือกวันที่และปุ่มควบคุมทั้งหมด -->
+    <div class="date-bar" id="top-date-bar">
+      <div class="date-bar-left">
+        <label style="margin:0; font-size:14px; font-weight:bold;">📅 เลือกวันที่:</label>
+        <input type="date" id="view-date-picker" onchange="window.syncDateAndRender(this.value)">
+        <button onclick="window.goToNow()" style="padding: 6px 10px; background: #0f172a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">Go to Now</button>
+      </div>
+      <div style="display: flex; gap: 5px; align-items: center;" id="session-toggle-container">
+        <button id="session-btn-lunch" onclick="window.setSession('lunch')" class="sr-btn sr-btn-confirm" style="font-weight: bold; font-size: 12px;">🍴 Lunch</button>
+        <button id="session-btn-dinner" onclick="window.setSession('dinner')" class="sr-btn" style="font-weight: bold; font-size: 12px;">🍷 Dinner</button>
+      </div>
+      <div class="summary-badge" id="daily-summary-text">
+        📊 ยอดจอง: 0 รายการ
+      </div>
+    </div>
+
+    <!-- ⛔ ป้ายเตือนเมื่อตรงกับวันปิดร้าน -->
+    <div class="store-closed-banner" id="closed-banner-box"></div>
+
+    <!-- 📄 หน้าที่ 1: เช็คเวลาโต๊ะว่าง -->
+    <div id="availability-page" class="page-section active">
+      <h1>เช็คเวลาโต๊ะว่าง (Table Availability Timeline)</h1>
+      <p style="color: #64748b; font-size: 12px; margin-bottom: 15px;">ℹ️ แสดงเวลาที่ว่าง/ไม่ว่าง ตามวันที่และช่วงเวลาที่เลือกด้านบน — คลิกโต๊ะเพื่อจอง</p>
+      <div class="availability-grid" id="availability-grid-container"></div>
+    </div>
+
+    <!-- 📄 หน้าที่ 2: ระบบจองโต๊ะ -->
+    <div id="grid-page" class="page-section">
+      <h1>ระบบลงทะเบียนจองโต๊ะ</h1>
+      <div class="main-container">
+        <!-- ฝั่งฟอร์มจอง -->
+        <div class="panel-box" style="flex: 1; min-width: 260px;">
+          <h2>📝 ลงทะเบียนจองโต๊ะ</h2>
+          <div class="form-group"><label>📅 วันที่ต้องการจอง:</label><input type="date" id="booking-date-input" onchange="window.syncDateAndRender(this.value)"></div>
+          <div class="form-group">
+            <label>📞 เบอร์โทรศัพท์:</label>
+            <input type="tel" id="cust-phone" placeholder="เช่น 081-234-5678" oninput="window.checkCustomerByPhone(this.value)">
+            <div id="customer-visit-badge" style="font-size: 11px; color: #334155; font-weight: bold; margin-top: 3px;"></div>
+          </div>
+          <div class="form-group"><label>👤 ชื่อลูกค้า:</label><input type="text" id="cust-name" placeholder="เช่น Ryan"></div>
+          <div class="form-group"><label>⏰ เวลาที่จอง:</label><input type="time" id="cust-time" value="12:00"></div>
+          <div class="form-group"><label>👥 จำนวนคน (Pax):</label><input type="number" id="cust-pax" placeholder="เช่น 4" value="2" min="1"></div>
+          <div class="form-group"><label>🍽️ เลือกโต๊ะ (เลือกเอง 100%):</label><div class="table-checkbox-grid" id="table-checkboxes"></div></div>
+          <div class="form-group"><label>📝 หมายเหตุ (Note):</label><input type="text" id="cust-note" placeholder="เช่น แพ้อาหาร / วันเกิด"></div>
+          <button class="save-btn" id="save-booking-btn" onclick="window.saveBooking()">บันทึกการจอง</button>
+        </div>
+        <!-- ฝั่งตาราง Timeline -->
+        <div class="panel-box" style="flex: 2; min-width: 300px;">
+          <h2 style="color: #0f172a;">📅 ตารางรายการจองแยกตามโต๊ะ</h2>
+          <div class="timeline-container">
+            <table class="timeline-table">
+              <thead><tr><th style="width: 80px;">โต๊ะ</th><th>รายการจอง (90 นาที)</th></tr></thead>
+              <tbody id="timeline-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📄 หน้าที่ 3: ผังร้าน & จัดการคิว -->
+    <div id="layout-page" class="page-section">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; background: white; padding: 10px 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; border: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button onclick="window.toggleQueueSidebar()" id="toggle-queue-btn" style="padding: 6px 10px; background: #334155; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">◀ ย่อแถบคิว</button>
+          <h1 style="margin: 0; font-size: 16px;">ผังร้านอาหาร</h1>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 11px; color: #0284c7; font-weight: bold;">🔵 Partial Seated</span>
+          <span style="font-size: 11px; color: #10b981; font-weight: bold;">🟢 Seated</span>
+          <span style="font-size: 11px; color: #f97316; font-weight: bold;">🟠 Late</span>
+        </div>
+      </div>
+      
+      <div class="layout-page-container">
+        <!-- แถบคิวซ้าย -->
+        <div class="queue-sidebar" id="queue-sidebar-panel">
+          <h3 style="color: #f8fafc; margin-top:0; font-size: 13px; border-bottom: 1px solid #334155; padding-bottom: 6px;"><span class="short-title">📋 จัดการคิว (ลากการ์ดเพื่อเปลี่ยนหมวด)</span></h3>
+          
+          <div class="sr-section">
+            <div class="sr-header" onclick="window.toggleSection('sr-total-content')"><span>TOTAL</span><span id="sr-total-count" class="badge-count">0 (0)</span></div>
+            <div class="sr-content" id="sr-total-content"><div id="sr-list-total" style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div></div>
+          </div>
+
+          <div class="sr-section drop-target" data-status="upcoming" id="upcoming-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-upcoming-content')"><span>UPCOMING</span><span id="sr-upcoming-count" class="badge-count">0</span></div>
+            <div class="sr-content open" id="sr-upcoming-content"><div id="waiting-queue-container" style="min-height: 35px;"><div style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div></div></div>
+          </div>
+
+          <!-- 🟠 หมวด LATE -->
+          <div class="sr-section drop-target" data-status="late" id="late-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-late-content')"><span style="color:#fb923c;">🟠 LATE (มาสาย)</span><span id="sr-late-count" class="badge-count">0</span></div>
+            <div class="sr-content open" id="sr-late-content"><div id="sr-list-late" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <!-- 🔵 หมวด PARTIAL SEATED -->
+          <div class="sr-section drop-target" data-status="partial_seated" id="partial-seated-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-partial-content')"><span style="color:#38bdf8;">🔵 PARTIAL SEATED</span><span id="sr-partial-count" class="badge-count">0</span></div>
+            <div class="sr-content open" id="sr-partial-content"><div id="sr-list-partial" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <!-- 🟢 หมวด SEATED -->
+          <div class="sr-section drop-target" data-status="seated" id="seated-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-seated-content')"><span style="color:#34d399;">🟢 SEATED</span><span id="sr-seated-count" class="badge-count">0</span></div>
+            <div class="sr-content open" id="sr-seated-content"><div id="sr-list-seated" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <div class="sr-section drop-target" data-status="left" id="left-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-left-content')"><span>LEFT</span><span id="sr-left-count" class="badge-count">0</span></div>
+            <div class="sr-content" id="sr-left-content"><div id="sr-list-left" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <div class="sr-section drop-target" data-status="noshow" id="noshow-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-noshow-content')"><span>NO SHOW</span><span id="sr-noshow-count" class="badge-count">0</span></div>
+            <div class="sr-content" id="sr-noshow-content"><div id="sr-list-noshow" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <div class="sr-section drop-target" data-status="canceled" id="canceled-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-canceled-content')"><span>CANCELED</span><span id="sr-canceled-count" class="badge-count">0</span></div>
+            <div class="sr-content" id="sr-canceled-content"><div id="sr-list-canceled" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <div class="checkout-drop-zone" id="checkout-zone">💵 เช็คบิลด่วน (ลากมาวางที่นี่)</div>
+        </div>
+
+        <!-- ผังร้าน -->
+        <div class="restaurant-layout-box">
+          <div class="restaurant-layout">
+            <div class="table-box round" id="layout-O1" data-table="O1" style="left: 20px; top: 15px; width: 55px; height: 55px;">O1</div>
+            <div class="table-box round" id="layout-O2" data-table="O2" style="left: 90px; top: 15px; width: 55px; height: 55px;">O2</div>
+            <div class="table-box round" id="layout-O3" data-table="O3" style="left: 160px; top: 15px; width: 55px; height: 55px;">O3</div>
+            <div class="table-box round" id="layout-O4" data-table="O4" style="left: 230px; top: 15px; width: 55px; height: 55px;">O4</div>
+            <div class="table-box round" id="layout-O5" data-table="O5" style="left: 300px; top: 15px; width: 55px; height: 55px;">O5</div>
+            <div class="table-box round" id="layout-O6" data-table="O6" style="left: 370px; top: 15px; width: 55px; height: 55px;">O6</div>
+            <div class="gate-box">Gate</div>
+            <div class="bar-box">BAR</div>
+            <div class="table-box" id="layout-3" data-table="3" style="left: 65px; top: 80px; width: 65px; height: 52px;">3</div>
+            <div class="table-box" id="layout-4" data-table="4" style="left: 65px; top: 138px; width: 65px; height: 52px;">4</div>
+            <div class="table-box" id="layout-5" data-table="5" style="left: 65px; top: 196px; width: 65px; height: 52px;">5</div>
+            <div class="table-box" id="layout-6" data-table="6" style="left: 65px; top: 254px; width: 65px; height: 52px;">6</div>
+            <div class="table-box" id="layout-7" data-table="7" style="left: 65px; top: 312px; width: 65px; height: 52px;">7</div>
+            <div class="table-box" id="layout-8" data-table="8" style="left: 65px; top: 370px; width: 65px; height: 52px;">8</div>
+            <div class="table-box" id="layout-9" data-table="9" style="left: 65px; top: 428px; width: 65px; height: 52px;">9</div>
+            <div class="table-box" id="layout-10" data-table="10" style="left: 235px; top: 120px; width: 65px; height: 52px;">10</div>
+            <div class="table-box" id="layout-11" data-table="11" style="left: 235px; top: 178px; width: 65px; height: 52px;">11</div>
+            <div class="table-box round" id="layout-11_1" data-table="11/1" style="left: 305px; top: 178px; width: 52px; height: 52px;">11/1</div>
+            <div class="table-box" id="layout-12" data-table="12" style="left: 235px; top: 236px; width: 65px; height: 52px;">12</div>
+            <div class="table-box" id="layout-13" data-table="13" style="left: 235px; top: 294px; width: 65px; height: 52px;">13</div>
+            <div class="table-box" id="layout-14" data-table="14" style="left: 235px; top: 352px; width: 65px; height: 52px;">14</div>
+            <div class="table-box" id="layout-15" data-table="15" style="left: 235px; top: 410px; width: 65px; height: 52px;">15</div>
+            <div class="table-box" id="layout-16" data-table="16" style="left: 305px; top: 410px; width: 65px; height: 52px;">16</div>
+            <div class="table-box" id="layout-17" data-table="17" style="left: 235px; top: 468px; width: 135px; height: 32px;">17</div>
+            <div class="table-box" id="layout-18" data-table="18" style="left: 450px; top: 80px; width: 65px; height: 52px;">18</div>
+            <div class="table-box" id="layout-19" data-table="19" style="left: 450px; top: 138px; width: 65px; height: 52px;">19</div>
+            <div class="table-box" id="layout-20" data-table="20" style="left: 450px; top: 196px; width: 65px; height: 52px;">20</div>
+            <div class="table-box" id="layout-21" data-table="21" style="left: 450px; top: 254px; width: 65px; height: 52px;">21</div>
+            <div class="table-box" id="layout-23" data-table="23" style="left: 535px; top: 196px; width: 80px; height: 52px;">23</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📄 หน้าที่ 4: ข้อมูลลูกค้า -->
+    <div id="customer-page" class="page-section">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+        <h1 style="margin: 0;">รายงานข้อมูลลูกค้า (Customer Directory & Reports)</h1>
+        <button onclick="window.print()" style="background: #0f172a; color: white; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px;">บันทึกเป็น PDF / ปริ้นท์รายงาน</button>
+      </div>
+      <p style="color: #64748b; font-size: 13px; margin-bottom: 15px;">ℹ️ สามารถใช้ Score Bar ด้านล่างเพื่อแก้ไขข้อมูลด่วนได้ทันที</p>
+
+      <div id="inline-score-bar" class="panel-box" style="display: none; background: #ffffff; border: 1px solid #cbd5e1; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <h3 style="margin-top:0; color: #0f172a; font-size: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">✏️ Score Bar: แก้ไขข้อมูลการจอง / ลบข้อมูล</h3>
+        <input type="hidden" id="edit-doc-id">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px;">
+          <div><label>👤 ชื่อลูกค้า:</label><input type="text" id="edit-cust-name"></div>
+          <div><label>📞 เบอร์โทร:</label><input type="text" id="edit-cust-phone"></div>
+          <div><label>⏰ เวลาจอง (เช่น 1830):</label><input type="text" id="edit-cust-time" placeholder="1830"></div>
+          <div><label>👥 จำนวนคน (Pax):</label><input type="number" id="edit-cust-pax"></div>
+          <div><label>🍽️ โต๊ะ (เช่น 3 หรือ 3,4):</label><input type="text" id="edit-cust-tables"></div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 10px;">
+          <div style="display: flex; gap: 8px;">
+            <button onclick="window.saveInlineEdit()" class="sr-btn" style="background: #0f172a; color: white; border: none; padding: 6px 15px; font-weight: bold;">💾 บันทึกการแก้ไข</button>
+            <button onclick="window.closeInlineEdit()" class="sr-btn" style="padding: 6px 15px;">❌ ปิด</button>
+          </div>
+          <div><button onclick="window.promptDeleteCustomerRecord()" class="sr-btn sr-btn-delete" style="padding: 6px 15px; font-weight: bold;">🗑️ ลบข้อมูล</button></div>
+        </div>
+      </div>
+
+      <div class="panel-box" style="margin-bottom: 15px;">
+        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+          <div>
+            <label style="font-size: 12px; margin-bottom: 2px;">📅 เลือกวันที่ดูรายงาน:</label>
+            <input type="date" id="customer-report-date-picker" onchange="window.renderCustomerTable()" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: bold; font-size: 13px;">
+          </div>
+          <div style="flex: 1; min-width: 200px;">
+            <label style="font-size: 12px; margin-bottom: 2px;">🔍 ค้นหาชื่อ หรือ เบอร์โทร:</label>
+            <input type="text" id="customer-search-input" placeholder="พิมพ์ค้นหา..." oninput="window.renderCustomerTable()">
+          </div>
+          <div><button onclick="window.setCustomerReportToday()" style="padding: 7px 12px; background: #475569; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; margin-top: 18px;">วันนี้</button></div>
+        </div>
+      </div>
+
+      <div class="timeline-container">
+        <table class="timeline-table">
+          <thead>
+            <tr><th>วันที่จอง</th><th>เวลา</th><th>ชื่อลูกค้า</th><th>เบอร์โทรศัพท์</th><th style="text-align: center;">สถิติการมา</th><th>Pax</th><th>โต๊ะ</th><th>หมายเหตุ</th><th>สถานะปัจจุบัน</th><th style="width: 220px; text-align: center;">จัดการด่วน</th></tr>
+          </thead>
+          <tbody id="customer-report-body"><tr><td colspan="10" style="text-align: center; color: #94a3b8;">ไม่พบข้อมูลการจองในระบบ</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 📄 หน้าที่ 5: ตั้งค่าปิดร้าน -->
+    <div id="closure-page" class="page-section">
+      <h1>ตั้งค่าปิดร้านพิเศษ (Store Closure Manager)</h1>
+      <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">ℹ️ กำหนดช่วงวันหยุดพิเศษของร้าน ระบบจะทำการบล็อกการจองอัตโนมัติ</p>
+      
+      <div class="main-container">
+        <div class="panel-box" style="flex: 1; min-width: 320px; max-width: 500px;">
+          <h2>🔒 เพิ่มช่วงเวลาปิดร้าน</h2>
+          <div class="form-group"><label>📅 ตั้งแต่วันที่:</label><input type="date" id="closure-page-start"></div>
+          <div class="form-group"><label>📅 ถึงวันที่:</label><input type="date" id="closure-page-end"></div>
+          <div class="form-group"><label>📝 เหตุผลในการปิดร้าน:</label><input type="text" id="closure-page-reason" placeholder="เช่น ปิดพักร้อนประจำปี" value="ปิดร้านพิเศษ"></div>
+          <button class="save-btn" onclick="window.saveStoreClosureFromPage()" style="background-color: #0f172a;">บันทึกช่วงเวลาปิดร้าน</button>
+        </div>
+
+        <div class="panel-box" style="flex: 2; min-width: 300px;">
+          <h2>📋 รายการวันที่ร้านถูกปิดพิเศษทั้งหมด</h2>
+          <div class="timeline-container">
+            <table class="timeline-table">
+              <thead><tr><th>วันที่</th><th>เหตุผล</th><th style="width: 80px; text-align: center;">จัดการ</th></tr></thead>
+              <tbody id="closure-list-body"><tr><td colspan="3" style="text-align: center; color: #94a3b8;">ไม่มีรายการ</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT: UI & ฟังก์ชันพื้นฐาน
+       ========================================= -->
+  <script>
+    function showAppModal(title, htmlContent, isConfirm = false, inputType = null, extraAction = null) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('app-modal');
+        const titleEl = document.getElementById('app-modal-title');
+        const contentEl = document.getElementById('app-modal-content');
+        const inputContainer = document.getElementById('app-modal-input-container');
+        const inputEl = document.getElementById('app-modal-input');
+        const btnCancel = document.getElementById('app-modal-btn-cancel');
+        const btnOk = document.getElementById('app-modal-btn-ok');
+
+        titleEl.innerHTML = title;
+        contentEl.innerHTML = htmlContent;
+
+        if (inputType === 'password') { 
+          inputContainer.style.display = 'block'; 
+          inputEl.type = 'password'; 
+          inputEl.placeholder = '••••'; 
+          inputEl.value = ''; 
+          setTimeout(() => inputEl.focus(), 100); 
+        } else if (inputType === 'number') {
+          inputContainer.style.display = 'block'; 
+          inputEl.type = 'number'; 
+          inputEl.placeholder = 'ระบุจำนวน...'; 
+          inputEl.value = '2'; 
+          setTimeout(() => inputEl.focus(), 100); 
+        } else { 
+          inputContainer.style.display = 'none'; 
+        }
+
+        const buttonsContainer = btnOk.parentNode;
+        buttonsContainer.querySelectorAll('.custom-action-btn').forEach(b => b.remove());
+
+        if (isConfirm) { 
+          btnCancel.style.display = 'block'; 
+          btnOk.style.display = 'block'; 
+          btnOk.innerText = extraAction ? 'Seated (นั่งครบแล้ว)' : 'ตกลง'; 
+        } else { 
+          btnCancel.style.display = 'none'; 
+          btnOk.style.display = 'block'; 
+          btnOk.innerText = 'ปิด'; 
+        }
+
+        modal.style.display = 'flex';
+
+        const newBtnOk = btnOk.cloneNode(true);
+        const newBtnCancel = btnCancel.cloneNode(true);
+        btnOk.parentNode.replaceChild(newBtnOk, btnOk);
+        btnCancel.parentNode.replaceChild(newBtnCancel, btnCancel);
+
+        if (extraAction) {
+          const extraBtn = document.createElement('button');
+          extraBtn.className = 'sr-btn sr-btn-partial custom-action-btn';
+          extraBtn.style.cssText = 'padding: 6px 12px; font-weight: bold;';
+          extraBtn.innerText = extraAction.label;
+          extraBtn.onclick = function() {
+            modal.style.display = 'none';
+            resolve({ success: true, action: extraAction.value, value: inputEl.value });
+          };
+          buttonsContainer.insertBefore(extraBtn, newBtnOk);
+        }
+
+        newBtnOk.onclick = function() { modal.style.display = 'none'; resolve({ success: true, action: 'ok', value: inputEl.value }); };
+        newBtnCancel.onclick = function() { modal.style.display = 'none'; resolve({ success: false, action: 'cancel', value: null }); };
+      });
+    }
+
+    window.showAppModal = showAppModal;
+    window.toggleSidebar = function() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('collapsed');
+      sidebar.querySelector('.toggle-btn').innerText = sidebar.classList.contains('collapsed') ? '▶' : '◀';
+    };
+    window.toggleQueueSidebar = function() {
+      const panel = document.getElementById('queue-sidebar-panel');
+      panel.classList.toggle('collapsed');
+      document.getElementById('toggle-queue-btn').innerText = panel.classList.contains('collapsed') ? '▶ ขยายคิว' : '◀ ย่อแถบคิว';
+    };
+    window.toggleSection = function(contentId) { document.getElementById(contentId).classList.toggle('open'); };
+    window.jumpToBooking = function(tableName) {
+      window.switchPage('grid-page', document.querySelectorAll('.sidebar-item')[1]);
+      setTimeout(() => {
+        const checkbox = document.querySelector(`input[name="selected-tables"][value="${tableName}"]`);
+        if (checkbox) {
+          document.querySelectorAll('input[name="selected-tables"]').forEach(cb => cb.checked = false);
+          checkbox.checked = true;
+        }
+      }, 100);
+    };
+    window.escapeHTML = function(str) {
+      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
+    };
+  </script>
+
+  <!-- =========================================
+       JAVASCRIPT: ระบบหลัก & FIREBASE MODULE
+       ========================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZZGaMx86u09DLVyE5l63uRJp24Gwvh5o",
+      authDomain: "cher-thai-eatery.firebaseapp.com",
+      projectId: "cher-thai-eatery",
+      storageBucket: "cher-thai-eatery.firebasestorage.app",
+      messagingSenderId: "290440086914",
+      appId: "1:290440086914:web:a7a2d9d9defc306e0fbb9b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+
+    const appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider('6Lc1GmstAAAAAPDGf9NKmrIdft6qhbhPBOlraBF_'),
+      isTokenAutoRefreshEnabled: true
+    });
+
+    const db = getFirestore(app);
+
+    const tablesList = ["O1", "O2", "O3", "O4", "O5", "O6", "3", "4", "5", "6", "7", "8", "9", "10", "11", "11/1", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "23"];
+    
+    const tableCapacity = {
+      "3": 4, "4": 4, "11": 4, "11/1": 2, "12": 4, "17": 4,
+      "9": 3, "18": 3, "23": 3,
+      "O1": 2, "O2": 2, "O3": 2, "O4": 2, "O5": 2, "O6": 2,
+      "5": 2, "6": 2, "7": 2, "8": 2, "10": 2,
+      "13": 2, "14": 2, "15": 2, "16": 2, "19": 2, "20": 2, "21": 2
+    };
+
+    function getAdjacentTablesMap(tName) {
+      const map = {
+        "O1": ["O2"], "O2": ["O1", "O3"], "O3": ["O2", "O4"], "O4": ["O3", "O5"], "O5": ["O4", "O6"], "O6": ["O5"],
+        "3": ["4"], "4": ["3", "5"], "5": ["4", "6"], "6": ["5", "7"], "7": ["6", "8"], "8": ["7", "9"], "9": ["8"],
+        "10": ["11"], "11": ["10", "11/1", "12"], "11/1": ["11"], "12": ["11", "13"], "13": ["12", "14"], "14": ["13", "15"], "15": ["14", "16"], "16": ["15", "17"], "17": ["16"],
+        "18": ["19"], "19": ["18", "20"], "20": ["19", "21"], "21": ["20", "23"], "23": ["21"]
+      };
+      return map[tName] || [];
+    }
+
+    const viewDatePicker = document.getElementById('view-date-picker');
+    const bookingDateInput = document.getElementById('booking-date-input');
+    const customerReportDatePicker = document.getElementById('customer-report-date-picker');
+
+    const getTodayString = () => {
+      const now = new Date();
+      const localDate = new Date(now.getTime() - (now.getTimezoneOffset() * 60000));
+      return localDate.toISOString().split('T')[0];
+    };
+    const todayStr = getTodayString();
+    
+    viewDatePicker.value = todayStr;
+    bookingDateInput.value = todayStr;
+    customerReportDatePicker.value = todayStr;
+
+    const maxDate = new Date();
+    maxDate.setMonth(maxDate.getMonth() + 2);
+    bookingDateInput.min = todayStr;
+    bookingDateInput.max = maxDate.toISOString().split('T')[0];
+
+    let globalAllBookings = [];
+    let globalClosedDates = {};
+    let currentSession = 'lunch';
+
+    function getStoreHours(dateStr, sessionType) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return null;
+      
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const day = d.getDay();
+
+      if (day === 1) return null; // วันจันทร์หยุด
+
+      let openTime = "12:00";
+      let closeTime = "22:00";
+
+      if (sessionType === 'lunch') {
+        openTime = "12:00";
+        closeTime = (day === 0 || day === 6) ? "17:59" : "15:00"; 
+      } else {
+        openTime = "18:00";
+        if (day === 5 || day === 6) closeTime = "23:00";
+        else if (day === 0) closeTime = "22:00";
+        else closeTime = "22:30";
+      }
+
+      return { openTime, closeTime };
+    }
+
+    function isMonday(dateStr) {
+      if (!dateStr) return false;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return false;
+      return new Date(parts[0], parts[1] - 1, parts[2]).getDay() === 1;
+    }
+
+    function timeToMinutes(timeStr) {
+      if (!timeStr) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMins) {
+      const h = Math.floor(totalMins / 60) % 24;
+      const m = totalMins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    window.checkPasswordAndSwitch = async function(element) {
+      let res = await window.showAppModal('🔒 ยืนยันรหัสผ่านผู้จัดการ', 'กรุณากรอกรหัสผ่านเพื่อเข้าสู่หน้าตั้งค่าปิดร้าน:', true, 'password');
+      if (res.success && res.value === "0000") {
+        window.switchPage('closure-page', element);
+        const now = new Date();
+        const localToday = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+        document.getElementById('closure-page-start').value = localToday;
+        document.getElementById('closure-page-end').value = localToday;
+      } else if (res.success) {
+        await window.showAppModal('❌ แจ้งเตือน', 'รหัสผ่านไม่ถูกต้อง');
+      }
+    };
+
+    window.switchPage = function(pageId, element) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      if (element) element.classList.add('active');
+
+      const topDateBar = document.getElementById('top-date-bar');
+      const sessionToggle = document.getElementById('session-toggle-container');
+
+      if (pageId === 'closure-page' || pageId === 'customer-page') {
+        topDateBar.style.display = 'none';
+      } else {
+        topDateBar.style.display = 'flex';
+        if (pageId === 'availability-page' || pageId === 'layout-page' || pageId === 'grid-page') {
+          sessionToggle.style.display = 'flex';
+        } else {
+          sessionToggle.style.display = 'none';
+        }
+      }
+
+      if (pageId === 'customer-page') {
+        if (!document.getElementById('customer-report-date-picker').value) {
+          document.getElementById('customer-report-date-picker').value = getTodayString();
+        }
+        window.renderCustomerTable();
+      }
+
+      renderAll();
+    }
+
+    window.setSession = function(sessionType) {
+      currentSession = sessionType;
+      document.getElementById('session-btn-lunch').className = sessionType === 'lunch' ? 'sr-btn sr-btn-confirm' : 'sr-btn';
+      document.getElementById('session-btn-dinner').className = sessionType === 'dinner' ? 'sr-btn sr-btn-confirm' : 'sr-btn';
+      renderAll();
+    };
+
+    window.syncDateAndRender = function(newDate) {
+      viewDatePicker.value = newDate;
+      bookingDateInput.value = newDate;
+      renderAll();
+    };
+
+    window.goToNow = function() {
+      const now = new Date();
+      const localDate = new Date(now.getTime() - (now.getTimezoneOffset() * 60000));
+      const todayStrLocal = localDate.toISOString().split('T')[0];
+      
+      viewDatePicker.value = todayStrLocal;
+      bookingDateInput.value = todayStrLocal;
+      
+      const hStr = String(now.getHours()).padStart(2, '0');
+      const mStr = String(now.getMinutes()).padStart(2, '0');
+      const custTime = document.getElementById('cust-time');
+      if (custTime) custTime.value = `${hStr}:${mStr}`;
+
+      const hours = now.getHours();
+      window.setSession((hours < 17) ? 'lunch' : 'dinner'); 
+    };
+
+    window.setCustomerReportToday = function() {
+      customerReportDatePicker.value = todayStr;
+      window.renderCustomerTable();
+    };
+
+    function buildStructures() {
+      const checkboxContainer = document.getElementById('table-checkboxes'); checkboxContainer.innerHTML = '';
+      const timelineBody = document.getElementById('timeline-body'); timelineBody.innerHTML = '';
+      const availabilityGridContainer = document.getElementById('availability-grid-container'); availabilityGridContainer.innerHTML = '';
+
+      tablesList.forEach(tName => {
+        const label = document.createElement('label'); label.className = 'table-checkbox-item';
+        label.innerHTML = `<input type="checkbox" name="selected-tables" value="${tName}"><span>${tName}</span>`;
+        checkboxContainer.appendChild(label);
+
+        const tr = document.createElement('tr'); const rowId = `timeline-row-${tName.replace('/', '_')}`;
+        tr.innerHTML = `<td class="table-label">${tName}</td><td id="${rowId}" style="min-height: 50px;"><span style="color: #94a3b8; font-size: 11px;">ว่างตลอดวัน</span></td>`;
+        timelineBody.appendChild(tr);
+
+        const card = document.createElement('div'); card.className = 'availability-card'; card.id = `avail-card-${tName.replace('/', '_')}`;
+        card.onclick = () => window.jumpToBooking(tName);
+        card.innerHTML = `<div style="font-weight: bold; font-size: 15px; margin-bottom: 6px; display:flex; justify-content:space-between;"><span>${tName}</span><span id="avail-status-${tName.replace('/', '_')}" style="font-size: 12px; color: #475569;">🟢 ว่าง</span></div><div id="avail-timeline-${tName.replace('/', '_')}" style="font-size: 11px; color: #334155; line-height: 1.5;">เปิดว่าง</div>`;
+        availabilityGridContainer.appendChild(card);
+      });
+    }
+    buildStructures();
+
+    function updateSidebarBadge() {
+      const dayOfWeek = new Date().getDay();
+      let text = "<b>เวลาเปิด-ปิดวันนี้:</b><br>";
+      if (dayOfWeek >= 2 && dayOfWeek <= 4) text += "• 12:00-15:00 / 18:00-22:30";
+      else if (dayOfWeek === 5) text += "• 12:00-15:00 / 18:00-23:00";
+      else if (dayOfWeek === 6) text += "• 12:00-23:00 (เปิดยาว)";
+      else if (dayOfWeek === 0) text += "• 12:00-22:00";
+      else text += "• 🔴 ร้านหยุดวันจันทร์";
+      document.getElementById('today-hours-badge').innerHTML = text;
+    }
+    updateSidebarBadge();
+
+    window.checkCustomerByPhone = function(phoneVal) {
+      const cleanPhone = phoneVal.trim();
+      const badgeEl = document.getElementById('customer-visit-badge');
+      const nameInput = document.getElementById('cust-name');
+      const noteInput = document.getElementById('cust-note');
+
+      if (cleanPhone.length < 4) { badgeEl.innerHTML = ''; return; }
+
+      const matched = globalAllBookings.filter(b => b.phone && b.phone.trim() === cleanPhone);
+      if (matched.length > 0) {
+        matched.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        const latest = matched[0];
+        nameInput.value = latest.customerName || '';
+        if (latest.note) noteInput.value = latest.note;
+
+        const validVisits = matched.filter(item => item.status !== 'canceled' && item.status !== 'noshow').length;
+        const totalCanceled = matched.filter(item => item.status === 'canceled' || item.status === 'noshow').length;
+        
+        let badgeText = `⭐ ลูกค้าประจำ เคยมาแล้ว ${validVisits} ครั้ง`;
+        if (totalCanceled > 0) badgeText += ` <span style="color: #475569; font-weight: bold;">(⚠️ Cancel ${totalCanceled} ครั้ง)</span>`;
+        badgeEl.innerHTML = badgeText;
+      } else {
+        badgeEl.innerHTML = `✨ ลูกค้าใหม่ (ไม่พบประวัติในระบบ)`;
+      }
+    };
+
+    function isTableFree(tName, dateVal, timeVal, excludeBookingId = null) {
+      const newStart = timeToMinutes(timeVal);
+      const newEnd = newStart + 90;
+
+      for (let b of globalAllBookings) {
+        if (b.bookingDate !== dateVal) continue;
+        if (excludeBookingId && b.id === excludeBookingId) continue;
+        if (b.status === 'left' || b.status === 'noshow' || b.status === 'canceled') continue;
+        
+        const activeTables = (b.assignedTables && b.assignedTables.length > 0) ? b.assignedTables : b.tableNames;
+        if (activeTables.includes(tName)) {
+          const bStart = timeToMinutes(b.bookingTime);
+          const bEnd = bStart + 90;
+          if (newStart < bEnd && newEnd > bStart) return false;
+        }
+      }
+      return true;
+    }
+
+    function checkOverlap(tableNames, newStartMin, dateVal, excludeBookingId = null) {
+      const DURATION = 90;
+      const newEndMin = newStartMin + DURATION;
+
+      for (let booking of globalAllBookings) {
+        if (booking.bookingDate !== dateVal) continue;
+        if (excludeBookingId && booking.id === excludeBookingId) continue;
+        if (booking.status === 'left' || booking.status === 'noshow' || booking.status === 'canceled') continue;
+
+        const bookingTables = (booking.assignedTables && booking.assignedTables.length > 0) ? booking.assignedTables : booking.tableNames;
+        const hasCommonTable = bookingTables.some(t => tableNames.includes(t));
+        
+        if (hasCommonTable) {
+          const existingStart = timeToMinutes(booking.bookingTime);
+          const existingEnd = existingStart + DURATION;
+          if (newStartMin < existingEnd && newEndMin > existingStart) {
+            return { isOverlap: true, conflictCustomer: booking.customerName, conflictTime: `${booking.bookingTime} - ${minutesToTime(existingEnd)}` };
+          }
+        }
+      }
+      return { isOverlap: false };
+    }
+
+    window.saveBooking = async function() {
+      const targetDate = bookingDateInput.value;
+      if (isMonday(targetDate)) { await window.showAppModal('❌ แจ้งเตือน', 'ไม่สามารถจองได้! ร้านหยุดทุกวันจันทร์'); return; }
+      if (globalClosedDates[targetDate]) { await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถจองได้! วันที่ ${targetDate} ร้านปิดทำการพิเศษ (${window.escapeHTML(globalClosedDates[targetDate])})`); return; }
+
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const pax = document.getElementById('cust-pax').value.trim() || '1';
+      const timeVal = document.getElementById('cust-time').value;
+      const note = document.getElementById('cust-note').value.trim();
+      
+      const selectedTables = [];
+      document.querySelectorAll('input[name="selected-tables"]:checked').forEach(cb => selectedTables.push(cb.value));
+
+      if (!targetDate) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกวันที่จองด้วย!'); return; }
+      if (!name) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณากรอกชื่อลูกค้าก่อน!'); return; }
+      if (selectedTables.length === 0) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกโต๊ะอย่างน้อย 1 โต๊ะ!'); return; }
+      if (!timeVal) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาระบุเวลาจอง!'); return; }
+
+      const newStartMin = timeToMinutes(timeVal);
+      const overlapCheck = checkOverlap(selectedTables, newStartMin, targetDate);
+
+      if (overlapCheck.isOverlap) {
+        await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถจองได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})<br>ติดจองช่วง 90 นาทีอยู่`);
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "cher_thai_restaurant_system"), { 
+          bookingDate: targetDate, tableNames: selectedTables, customerName: name, phone: phone, pax: pax, bookingTime: timeVal, note: note, assignedTables: [], status: 'upcoming', timestamp: Date.now() 
+        });
+        
+        document.getElementById('cust-phone').value = ''; 
+        document.getElementById('cust-name').value = ''; 
+        document.getElementById('cust-note').value = ''; 
+        document.getElementById('customer-visit-badge').innerHTML = '';
+        
+        document.querySelectorAll('input[name="selected-tables"]').forEach(cb => cb.checked = false);
+
+        await window.showAppModal('✅ สำเร็จ', `บันทึกคิวจองเรียบร้อยแล้ว<br>วันที่: ${targetDate}`);
+      } catch (err) { console.error(err); await window.showAppModal('❌ แจ้งเตือน', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่');}
+    };
+
+    function renderAll() {
+      const selectedDate = viewDatePicker.value || getTodayString();
+      const closedBanner = document.getElementById('closed-banner-box');
+      
+      if (isMonday(selectedDate)) {
+        closedBanner.style.display = 'block'; closedBanner.innerHTML = '⛔ ร้านหยุดทุกวันจันทร์';
+      } else if (globalClosedDates[selectedDate]) {
+        closedBanner.style.display = 'block'; closedBanner.innerHTML = `⛔ ร้านปิดทำการพิเศษวันที่ ${selectedDate} (${window.escapeHTML(globalClosedDates[selectedDate])})`;
+      } else {
+        closedBanner.style.display = 'none';
+      }
+
+      const hoursConfig = getStoreHours(selectedDate, currentSession);
+      let openMin = 0; let closeMin = 0; let sessionLabel = "ร้านปิด";
+
+      if (hoursConfig) {
+        openMin = timeToMinutes(hoursConfig.openTime);
+        closeMin = timeToMinutes(hoursConfig.closeTime);
+        sessionLabel = `${currentSession === 'lunch' ? 'Lunch' : 'Dinner'} (${hoursConfig.openTime} - ${hoursConfig.closeTime})`;
+      }
+
+      const dateBookings = globalAllBookings.filter(b => b.bookingDate === selectedDate);
+      
+      const sessionBookings = dateBookings.filter(b => {
+        const bStart = timeToMinutes(b.bookingTime);
+        const isLunch = bStart < (17 * 60); 
+        return currentSession === 'lunch' ? isLunch : !isLunch;
+      });
+
+      const bookingsByTable = {};
+      tablesList.forEach(tName => bookingsByTable[tName] = []);
+
+      sessionBookings.forEach(b => {
+        if (b.status === 'left' || b.status === 'noshow' || b.status === 'canceled') return;
+        const targetTables = (b.assignedTables && b.assignedTables.length > 0) ? b.assignedTables : (b.tableNames || []);
+        targetTables.forEach(tName => {
+          if (!bookingsByTable[tName]) bookingsByTable[tName] = [];
+          bookingsByTable[tName].push(b);
+        });
+      });
+
+      let totalPax = 0;
+      sessionBookings.forEach(b => {
+        if (b.status !== 'left' && b.status !== 'noshow' && b.status !== 'canceled') totalPax += parseInt(b.pax || 0);
+      });
+      document.getElementById('daily-summary-text').innerHTML = `📊 วันที่ ${selectedDate} <span style="color:#0ea5e9;">[${currentSession.toUpperCase()}]</span>: คิวจอง ${sessionBookings.filter(b => b.status !== 'left' && b.status !== 'noshow' && b.status !== 'canceled').length} รายการ (รวม ${totalPax} Pax)`;
+
+      Object.keys(bookingsByTable).forEach(tName => {
+        const availCard = document.getElementById(`avail-card-${tName.replace('/', '_')}`);
+        const statusEl = document.getElementById(`avail-status-${tName.replace('/', '_')}`);
+        const timelineEl = document.getElementById(`avail-timeline-${tName.replace('/', '_')}`);
+        const rowEl = document.getElementById(`timeline-row-${tName.replace('/', '_')}`);
+
+        if (availCard) {
+          availCard.className = 'availability-card'; statusEl.style.color = '#475569'; statusEl.innerText = '🟢 ว่าง';
+          timelineEl.innerHTML = !hoursConfig ? `<span style="color:#ef4444; font-weight:bold;">ร้านปิด</span>` : `<span style="color: #475569;">ว่างตลอดช่วง ${sessionLabel}</span>`;
+        }
+        if (rowEl) rowEl.innerHTML = !hoursConfig ? '<span style="color:#ef4444; font-size: 11px;">ร้านปิด</span>' : '<span style="color: #94a3b8; font-size: 11px;">ว่างตลอดช่วงเวลานี้</span>';
+
+        if (bookingsByTable[tName].length > 0 && hoursConfig) {
+          bookingsByTable[tName].sort((a, b) => a.bookingTime.localeCompare(b.bookingTime));
+
+          let scheduleHTML = ""; let cardsHtml = ""; let lastCheckMin = openMin;
+
+          bookingsByTable[tName].forEach(b => {
+            const bStart = timeToMinutes(b.bookingTime); const bEnd = bStart + 90;
+            if (bStart > lastCheckMin) { scheduleHTML += `<div style="color: #475569; font-size: 11px;">🟢 ว่าง: ${minutesToTime(lastCheckMin)} - ${b.bookingTime}</div>`; }
+            
+            let phoneInfo = b.phone ? ` | 📞 ${window.escapeHTML(b.phone)}` : '';
+            scheduleHTML += `<div style="color: #1e293b; font-weight: bold; font-size: 12px; margin-top: 2px;">👤 ${window.escapeHTML(b.customerName)} (${b.pax} Pax)</div>`;
+            scheduleHTML += `<div style="color: #64748b; font-size: 11px;">🟠 ไม่ว่าง: ${b.bookingTime} - ${minutesToTime(bEnd)} น.${phoneInfo}</div>`;
+            lastCheckMin = Math.max(lastCheckMin, bEnd);
+
+            let assignedArr = (b.assignedTables && b.assignedTables.length > 0) ? b.assignedTables : b.tableNames;
+            let combinedBadge = assignedArr.length > 1 ? ` 🔗[รวมโต๊ะ: ${assignedArr.join(', ')}]` : '';
+            cardsHtml += `
+              <div class="timeline-card" draggable="true" ondragstart="event.dataTransfer.setData('timelineBookingId', '${b.id}')" title="ลากเพื่อย้ายโต๊ะ">
+                <div style="font-size: 11px; color: #cbd5e1;">⏰ ${b.bookingTime} - ${minutesToTime(bEnd)} น.${combinedBadge}</div>
+                <div style="font-size: 13px;">${window.escapeHTML(b.customerName)} (${b.pax} Pax)${phoneInfo}</div>
+                ${b.note ? `<div style="font-size: 11px; opacity: 0.9;">📝 ${window.escapeHTML(b.note)}</div>` : ''}
+              </div>
+            `;
+          });
+
+          if (lastCheckMin < closeMin) { scheduleHTML += `<div style="color: #475569; font-size: 11px; margin-top: 2px;">🟢 ว่าง: ${minutesToTime(lastCheckMin)} - ${hoursConfig.closeTime}</div>`; }
+
+          if (availCard && scheduleHTML !== "") { availCard.className = 'availability-card has-booking'; statusEl.style.color = '#475569'; statusEl.innerText = '🟠 มีคิวจอง'; timelineEl.innerHTML = scheduleHTML; }
+          if (rowEl && cardsHtml !== "") { rowEl.innerHTML = cardsHtml; }
+        }
+      });
+
+      const waitingQueueContainer = document.getElementById('waiting-queue-container'); 
+      const srListTotal = document.getElementById('sr-list-total'); 
+      const srListLate = document.getElementById('sr-list-late');
+      const srListPartial = document.getElementById('sr-list-partial');
+      const srListSeated = document.getElementById('sr-list-seated'); 
+      const srListLeft = document.getElementById('sr-list-left'); 
+      const srListNoshow = document.getElementById('sr-list-noshow'); 
+      const srListCanceled = document.getElementById('sr-list-canceled');
+
+      if (waitingQueueContainer) waitingQueueContainer.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div>';
+      if (srListTotal) srListTotal.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div>';
+      if (srListLate) srListLate.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ลากคิวมาสายมาวางที่นี่</div>';
+      if (srListPartial) srListPartial.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ลากคิวที่มาบางส่วนมาวางที่นี่</div>';
+      if (srListSeated) srListSeated.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
+      if (srListLeft) srListLeft.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
+      if (srListNoshow) srListNoshow.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
+      if (srListCanceled) srListCanceled.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
+
+      tablesList.forEach(tName => {
+        const box = document.getElementById(`layout-${tName.replace('/', '_')}`);
+        if (box) {
+          const isRound = (tName.startsWith('O') || tName === '11/1');
+          box.innerHTML = `<span style="font-size:10px; color:#1e293b; font-weight:bold; margin-bottom:1px;">${tName}</span>`;
+          box.className = `table-box ${isRound ? 'round' : ''}`;
+        }
+      });
+
+      if (hoursConfig) {
+        sessionBookings.sort((a, b) => (a.bookingTime || "").localeCompare(b.bookingTime || ""));
+        let activeCount = sessionBookings.filter(b => b.status !== 'left' && b.status !== 'noshow' && b.status !== 'canceled').length;
+        let activePeople = sessionBookings.filter(b => b.status !== 'left' && b.status !== 'noshow' && b.status !== 'canceled').reduce((sum, b) => sum + parseInt(b.pax || 0), 0);
+        
+        let upcomingCount = 0; 
+        let lateCount = 0;
+        let partialCount = 0;
+        let seatedCount = 0; 
+        let leftCount = 0; 
+        let noshowCount = 0; 
+        let canceledCount = 0;
+
+        if (srListTotal && activeCount > 0) srListTotal.innerHTML = '';
+
+        sessionBookings.forEach(data => {
+          const docId = data.id; 
+          const status = data.status || 'upcoming'; 
+          const hasAssigned = data.assignedTables && data.assignedTables.length > 0;
+          const phoneText = data.phone ? ` | 📞 ${window.escapeHTML(data.phone)}` : '';
+          const safeName = window.escapeHTML(data.customerName);
+
+          if (status !== 'left' && status !== 'noshow' && status !== 'canceled') {
+            const totalItem = document.createElement('div'); totalItem.style.cssText = "padding: 5px; border-bottom: 1px solid #1e293b; font-size: 11px;";
+            let statusLabel = hasAssigned ? 'นั่งโต๊ะ: ' + data.assignedTables.join(', ') : (status === 'late' ? '🟠 มาสาย' : 'รอเข้าร้าน');
+            totalItem.innerHTML = `<b>${data.bookingTime}</b> - ${safeName} (${data.pax} Pax) [${statusLabel}]`;
+            srListTotal.appendChild(totalItem);
+          }
+
+          if (status === 'left') {
+            leftCount++; if (leftCount === 1) srListLeft.innerHTML = '';
+            const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true;
+            card.innerHTML = `✅ <b>${safeName}</b> (${data.pax} Pax) ⏰${data.bookingTime} ${phoneText}`;
+            card.addEventListener('dragstart', (e) => e.dataTransfer.setData('bookingId', docId)); srListLeft.appendChild(card);
+
+          } else if (status === 'noshow') {
+            noshowCount++; if (noshowCount === 1) srListNoshow.innerHTML = '';
+            const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true; card.style.borderColor = '#64748b';
+            card.innerHTML = `❌ <b>${safeName}</b> (${data.pax} Pax) ⏰${data.bookingTime}`;
+            card.addEventListener('dragstart', (e) => e.dataTransfer.setData('bookingId', docId)); srListNoshow.appendChild(card);
+
+          } else if (status === 'canceled') {
+            canceledCount++; if (canceledCount === 1) srListCanceled.innerHTML = '';
+            const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true; card.style.borderColor = '#475569';
+            card.innerHTML = `🚫 <b>${safeName}</b> (${data.pax} Pax) ⏰${data.bookingTime} <button onclick="window.updateStatus('${docId}', 'upcoming')" style="float:right; background:#334155; color:white; border:none; padding:1px 5px; border-radius:3px; cursor:pointer; font-size:9px;">คืนคิว</button>`;
+            card.addEventListener('dragstart', (e) => e.dataTransfer.setData('bookingId', docId)); srListCanceled.appendChild(card);
+
+          } else if (status === 'late') {
+            lateCount++; if (lateCount === 1) srListLate.innerHTML = '';
+            const card = document.createElement('div'); card.className = 'queue-item-drag late-card'; card.draggable = true;
+            let combinedBadge = data.tableNames.length > 1 ? ` 🔗[${data.tableNames.join(', ')}]` : '';
+            card.innerHTML = `
+              <div>🟠 <b>${safeName}</b> (${data.pax} Pax)${combinedBadge}</div>
+              <div style="font-size: 10px; color: #fdba74;">⏰ จอง ${data.bookingTime} น. (โต๊ะ: ${data.tableNames.join(', ')}${phoneText})</div>
+            `;
+            card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
+            card.addEventListener('click', async () => { window.seatCustomer(docId, data.tableNames); });
+            srListLate.appendChild(card);
+
+          } else if (status === 'partial_seated') {
+            partialCount++; if (partialCount === 1) srListPartial.innerHTML = '';
+            const partialItem = document.createElement('div');
+            partialItem.className = 'queue-item-drag partial-card';
+            partialItem.draggable = true;
+            partialItem.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
+
+            const now = new Date(); const seatedMs = data.seatedTimestamp ? (now.getTime() - data.seatedTimestamp) : 0; const seatedMins = Math.floor(seatedMs / 60000);
+            const assignedList = (data.assignedTables && data.assignedTables.length > 0) ? data.assignedTables : data.tableNames;
+
+            partialItem.innerHTML = `
+              <div>🔵 <b>โต๊ะ ${assignedList.join(', ')}</b>: ${safeName} (${data.pax} Pax)</div>
+              <div style="font-size: 10px; color: #7dd3fc; margin-top:2px;">
+                มาก่อนบางส่วน (${seatedMins} น.) 
+                <button onclick="event.stopPropagation(); window.completePartialSeating('${docId}')" style="float:right; background:#10b981; color:white; border:none; padding:2px 6px; border-radius:3px; cursor:pointer; font-size:9px; font-weight:bold;">ครบแล้ว (Seated)</button>
+              </div>
+            `;
+            srListPartial.appendChild(partialItem);
+
+            assignedList.forEach(tName => {
+              const box = document.getElementById(`layout-${tName.replace('/', '_')}`);
+              if (box) {
+                box.classList.add('partial-occupied');
+                const chip = document.createElement('div');
+                chip.className = 'table-occupant-chip status-partial';
+                chip.draggable = true;
+                chip.title = 'ลูกค้ามาก่อนบางส่วน — คลิกเพื่อเปลี่ยนเป็น Seated หรือเช็คบิล';
+                chip.innerHTML = `🔵บางส่วน ${safeName}`;
+
+                chip.addEventListener('dragstart', (e) => { e.stopPropagation(); e.dataTransfer.setData('bookingId', docId); });
+                chip.addEventListener('click', async (e) => {
+                  e.stopPropagation();
+                  let msg = `🔵 ข้อมูลโต๊ะ ${tName} (Partial Seated)<br>👤 ลูกค้า: ${safeName} (${data.pax} Pax)<br>⏰ เวลาจอง: ${data.bookingTime} น.<br>⏱️ นั่งรอเพื่อนมาแล้ว ${seatedMins} นาที<br><br>เลือกดำเนินการ:`;
+                  let res = await window.showAppModal('🔵 ลูกค้ามาก่อนบางส่วน', msg, true, null, { label: '✅ ครบแล้ว (Seated)', value: 'complete_seat' });
+                  if (res.success && res.action === 'complete_seat') {
+                    window.completePartialSeating(docId);
+                  } else if (res.success && res.action === 'ok') {
+                    let confirmBill = await window.showAppModal('💵 เช็คบิล', `ต้องการเช็คบิล / ให้คุณ ${safeName} ลุกจากโต๊ะ ${tName} ใช่หรือไม่?`, true);
+                    if (confirmBill.success) window.updateStatus(docId, 'left');
+                  }
+                });
+                box.appendChild(chip);
+              }
+            });
+
+          } else if (status === 'seated') {
+            seatedCount++; if (seatedCount === 1) srListSeated.innerHTML = '';
+            const seatedItem = document.createElement('div'); 
+            seatedItem.className = 'queue-item-drag seated-card';
+            seatedItem.draggable = true;
+            seatedItem.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
+            
+            const now = new Date(); const seatedMs = data.seatedTimestamp ? (now.getTime() - data.seatedTimestamp) : 0; const seatedMins = Math.floor(seatedMs / 60000);
+            let timerBadge = "";
+            if (seatedMins >= 90) {
+              timerBadge = `<span style="color:#ef4444; font-weight:bold; animation: textBlink 1s infinite;">[เกินเวลา: ${seatedMins} นาที]</span>`;
+            } else if (seatedMins >= 80) {
+              timerBadge = `<span style="color:#f59e0b; font-weight:bold;">[ใกล้หมดเวลา: ${seatedMins} นาที]</span>`;
+            } else {
+              timerBadge = `<span style="color:#10b981;">[ทานอยู่: ${seatedMins} นาที]</span>`;
+            }
+
+            seatedItem.innerHTML = `<b>โต๊ะ ${data.assignedTables.join(', ')}</b>: ${safeName} (${data.pax} Pax) ${timerBadge} <button onclick="event.stopPropagation(); window.unseatCustomer('${docId}')" style="float:right; background:#ef4444; color:white; border:none; padding:1px 5px; border-radius:3px; cursor:pointer; font-size:9px;">ดึงกลับคิว</button>`;
+            srListSeated.appendChild(seatedItem);
+
+            data.assignedTables.forEach(tName => {
+              const box = document.getElementById(`layout-${tName.replace('/', '_')}`);
+              if (box) {
+                box.classList.add('occupied');
+                const timeStatusClass = seatedMins < 80 ? 'status-green' : (seatedMins < 90 ? 'status-yellow' : 'status-red');
+                const chipIcon = seatedMins >= 90 ? '⚠️' : '⏱️';
+
+                const chip = document.createElement('div'); chip.className = `table-occupant-chip ${timeStatusClass}`; chip.draggable = true; chip.title = `คลิกเพื่อดูเวลานั่งจริง หรือเช็คบิล`;
+                chip.innerHTML = `${chipIcon}${seatedMins}น. ${safeName}`;
+                
+                chip.addEventListener('dragstart', (e) => { e.stopPropagation(); e.dataTransfer.setData('bookingId', docId); });
+                chip.addEventListener('click', async (e) => {
+                  e.stopPropagation();
+                  let realTimeMsg = `📊 ข้อมูลโต๊ะ ${tName}<br>`;
+                  realTimeMsg += `👤 ลูกค้า: ${safeName} (${data.pax} Pax)<br>`;
+                  realTimeMsg += `⏰ เวลาจอง: ${data.bookingTime} น.<br>`;
+                  realTimeMsg += `⏱️ เวลานั่งจริง: นั่งมาแล้ว ${seatedMins} นาที<br><br>`;
+                  realTimeMsg += `ต้องการเช็คบิล / ให้ลูกค้าลุกจากโต๊ะนี้ใช่ไหม?`;
+
+                  let res = await window.showAppModal('💵 เช็คบิล', realTimeMsg, true);
+                  if (res.success) { window.updateStatus(docId, 'left'); }
+                });
+                box.appendChild(chip);
+              }
+            });
+          } else {
+            upcomingCount++; if (upcomingCount === 1) waitingQueueContainer.innerHTML = '';
+            const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true;
+            let combinedBadge = data.tableNames.length > 1 ? ` 🔗[รวมโต๊ะ: ${data.tableNames.join(', ')}]` : '';
+            let confBadge = status === 'confirmed' ? ' 🔵[คอนเฟิมแล้ว]' : '';
+            card.innerHTML = `<div>👤 ${safeName} (${data.pax} Pax)${combinedBadge}${confBadge}</div><div style="font-size: 10px; color: #94a3b8;">⏰ ${data.bookingTime} น. (โต๊ะ: ${data.tableNames.join(', ')}${phoneText})</div>`;
+            card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
+            card.addEventListener('click', async () => { window.seatCustomer(docId, data.tableNames); });
+            waitingQueueContainer.appendChild(card);
+          }
+        });
+
+        document.getElementById('sr-total-count').innerText = `${activeCount} (${activePeople})`;
+        document.getElementById('sr-upcoming-count').innerText = `${upcomingCount}`;
+        document.getElementById('sr-late-count').innerText = `${lateCount}`;
+        document.getElementById('sr-partial-count').innerText = `${partialCount}`;
+        document.getElementById('sr-seated-count').innerText = `${seatedCount}`;
+        document.getElementById('sr-left-count').innerText = `${leftCount}`;
+        document.getElementById('sr-noshow-count').innerText = `${noshowCount}`;
+        document.getElementById('sr-canceled-count').innerText = `${canceledCount}`;
+      }
+    }
+
+    const checkoutZone = document.getElementById('checkout-zone');
+    checkoutZone.addEventListener('dragover', (e) => e.preventDefault());
+    checkoutZone.addEventListener('drop', async (e) => {
+      e.preventDefault(); const bookingId = e.dataTransfer.getData('bookingId');
+      if (bookingId) { try { await setDoc(doc(db, "cher_thai_restaurant_system", bookingId), { status: 'left', assignedTables: [] }, { merge: true }); } catch (err) { console.error(err); } }
+    });
+
+    // 🪑 จัดโต๊ะ (เลือกได้ทั้ง Seated และ Partial Seated)
+    window.seatCustomer = async function(docId, tableNamesArr, forceMode = null) {
+      const targetBooking = globalAllBookings.find(b => b.id === docId);
+      if (!targetBooking) return;
+
+      let chosenStatus = forceMode;
+
+      if (!chosenStatus) {
+        let confirmSeat = await window.showAppModal(
+          '🪑 ยืนยันการจัดโต๊ะ',
+          `ต้องการให้คุณ <b>${window.escapeHTML(targetBooking.customerName)}</b> (${targetBooking.pax} Pax) นั่งที่โต๊ะ <b>${tableNamesArr.join(', ')}</b><br><br>เลือกรูปแบบการเข้าโต๊ะ:`,
+          true,
+          null,
+          { label: '🔵 Partial Seated (มาก่อนบางส่วน)', value: 'partial_seated' }
+        );
+        if (!confirmSeat.success) return;
+        chosenStatus = (confirmSeat.action === 'partial_seated') ? 'partial_seated' : 'seated';
+      }
+
+      const now = new Date();
+      const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const diffMins = timeToMinutes(targetBooking.bookingTime) - (now.getHours() * 60 + now.getMinutes());
+
+      let updatePayload = { 
+        status: chosenStatus, 
+        assignedTables: tableNamesArr, 
+        seatedTimestamp: targetBooking.seatedTimestamp || Date.now() 
+      };
+
+      if (diffMins > 15 && targetBooking.status !== 'seated' && targetBooking.status !== 'partial_seated') {
+        let resTime = await window.showAppModal('🕒 แจ้งเตือนเวลา', `ลูกค้ามาถึงก่อนเวลาจอง (${targetBooking.bookingTime} น.) ตั้ง ${diffMins} นาที<br><br>ต้องการเลื่อนเวลาเริ่มนับรอบเป็น ${currentTimeStr} น. เลยหรือไม่?`, true);
+        if (resTime.success) { updatePayload.bookingTime = currentTimeStr; }
+      }
+      try { await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true }); } catch (err) { console.error(err); }
+    };
+
+    // 🔵 -> 🟢 เปลี่ยนจาก Partial Seated เป็น Seated เมื่อมากันครบ
+    window.completePartialSeating = async function(docId) {
+      const targetBooking = globalAllBookings.find(b => b.id === docId);
+      if (!targetBooking) return;
+      const assigned = (targetBooking.assignedTables && targetBooking.assignedTables.length > 0) ? targetBooking.assignedTables : targetBooking.tableNames;
+      try {
+        await setDoc(doc(db, "cher_thai_restaurant_system", docId), {
+          status: 'seated',
+          assignedTables: assigned,
+          seatedTimestamp: targetBooking.seatedTimestamp || Date.now()
+        }, { merge: true });
+      } catch (err) { console.error(err); }
+    };
+
+    window.unseatCustomer = async function(docId) {
+      try { await setDoc(doc(db, "cher_thai_restaurant_system", docId), { status: 'upcoming', assignedTables: [], seatedTimestamp: null }, { merge: true }); } catch (err) { console.error(err); }
+    };
+
+    window.updateStatus = async function(docId, newStatus) {
+      try {
+        let updatePayload = { status: newStatus };
+        if (newStatus !== 'seated' && newStatus !== 'partial_seated') { 
+          updatePayload.assignedTables = []; 
+          updatePayload.seatedTimestamp = null; 
+        }
+        await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true });
+      } catch (err) { console.error(err); }
+    };
+
+    // 🌟 รองรับการลากการ์ดไปวางในทุกหมวดหมู่ (Upcoming / Late / Partial Seated / Seated / Left / No Show / Canceled)
+    document.querySelectorAll('.drop-target').forEach(zone => {
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('drag-over');
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('drag-over');
+      });
+      zone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const bookingId = e.dataTransfer.getData('bookingId');
+        const targetStatus = zone.getAttribute('data-status');
+        if (bookingId && targetStatus) {
+          const targetBooking = globalAllBookings.find(b => b.id === bookingId);
+          if (!targetBooking) return;
+
+          if (targetStatus === 'seated' || targetStatus === 'partial_seated') {
+            const tablesToSeat = (targetBooking.assignedTables && targetBooking.assignedTables.length > 0)
+              ? targetBooking.assignedTables
+              : (targetBooking.tableNames && targetBooking.tableNames.length > 0 ? targetBooking.tableNames : ['3']);
+            
+            const startMin = timeToMinutes(targetBooking.bookingTime);
+            const overlapCheck = checkOverlap(tablesToSeat, startMin, viewDatePicker.value, bookingId);
+            if (overlapCheck.isOverlap) {
+              await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถลงโต๊ะได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`);
+              return;
+            }
+            window.seatCustomer(bookingId, tablesToSeat, targetStatus);
+          } else {
+            try { 
+              await setDoc(doc(db, "cher_thai_restaurant_system", bookingId), { 
+                status: targetStatus, 
+                assignedTables: [], 
+                seatedTimestamp: null 
+              }, { merge: true }); 
+            } catch (err) { console.error(err); }
+          }
+        }
+      });
+    });
+
+    tablesList.forEach(tName => {
+      const boxId = `layout-${tName.replace('/', '_')}`;
+      const box = document.getElementById(boxId);
+      if (!box) return;
+
+      box.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('table-occupant-chip')) return;
+        const layoutDate = viewDatePicker.value;
+
+        if (isMonday(layoutDate)) { await window.showAppModal('❌ แจ้งเตือน', 'ร้านหยุดทุกวันจันทร์ ไม่สามารถรับ Walk-in ได้'); return; }
+        if (globalClosedDates[layoutDate]) { await window.showAppModal('❌ แจ้งเตือน', `วันที่ ${layoutDate} ร้านปิดทำการพิเศษ ไม่สามารถรับ Walk-in ได้`); return; }
+
+        const now = new Date();
+        const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        if (!isTableFree(tName, layoutDate, currentTimeStr)) {
+          await window.showAppModal('❌ แจ้งเตือน', `โต๊ะ ${tName} ไม่ว่างในขณะนี้ (มีคิวใช้งาน หรือมีจองทับซ้อน)`); return;
+        }
+
+        let resPax = await window.showAppModal('🚶‍♂️ รับลูกค้า Walk-in', `โต๊ะ <b>${tName}</b><br><br>กรุณาระบุจำนวนลูกค้า (Pax):`, true, 'number');
+        if (!resPax.success || !resPax.value) return;
+        let pax = parseInt(resPax.value); if (isNaN(pax) || pax <= 0) return;
+
+        let selectedTables = [tName]; let currentCap = tableCapacity[tName] || 2;
+
+        if (pax > currentCap) {
+          let adjTables = getAdjacentTablesMap(tName);
+          let merged = false;
+          for (let adj of adjTables) {
+            if (isTableFree(adj, layoutDate, currentTimeStr)) {
+              let resMerge = await window.showAppModal('⚠️ จำนวนคนเกินขนาดโต๊ะ', `ลูกค้า ${pax} คน แต่โต๊ะ ${tName} นั่งได้สูงสุด ${currentCap} คน<br><br>ต้องการ <b>รวมโต๊ะกับโต๊ะ ${adj}</b> ที่กำลังว่างอยู่ด้วยหรือไม่?`, true);
+              if (resMerge.success) { selectedTables.push(adj); merged = true; break; }
+            }
+          }
+          if (!merged) {
+            let force = await window.showAppModal('⚠️ ยืนยันการจัดโต๊ะ', `ไม่พบโต๊ะว่างข้างเคียง หรือคุณปฏิเสธการรวมโต๊ะ<br>ยืนยันที่จะให้ลูกค้า ${pax} คน นั่งเบียดที่โต๊ะ ${tName} ใช่หรือไม่?`, true);
+            if (!force.success) return;
+          }
+        }
+
+        try {
+          await addDoc(collection(db, "cher_thai_restaurant_system"), {
+            bookingDate: layoutDate, tableNames: selectedTables, customerName: "Walk-in", phone: "", pax: pax.toString(), bookingTime: currentTimeStr, note: "Walk-in ด่วน", assignedTables: selectedTables, status: 'seated', seatedTimestamp: Date.now(), timestamp: Date.now()
+          });
+          await window.showAppModal('✅ สำเร็จ', `รับลูกค้า Walk-in นั่งโต๊ะ ${selectedTables.join(', ')} เริ่มจับเวลาแล้ว`);
+        } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูล Walk-in ได้'); }
+      });
+
+      box.addEventListener('dragover', (e) => e.preventDefault());
+      box.addEventListener('drop', async (e) => {
+        e.preventDefault(); const bookingId = e.dataTransfer.getData('bookingId') || e.dataTransfer.getData('timelineBookingId');
+        if (bookingId) {
+          const targetBooking = globalAllBookings.find(b => b.id === bookingId);
+          if (targetBooking) {
+            const tablesToAssign = targetBooking.tableNames.length > 1 ? targetBooking.tableNames : [tName];
+            const startMin = timeToMinutes(targetBooking.bookingTime);
+            const overlapCheck = checkOverlap(tablesToAssign, startMin, viewDatePicker.value, bookingId);
+            
+            if (overlapCheck.isOverlap) { await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถวางที่โต๊ะนี้ได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`); return; }
+            window.seatCustomer(bookingId, tablesToAssign);
+          }
+        }
+      });
+    });
+
+    window.saveStoreClosureFromPage = async function() {
+      const startDate = document.getElementById('closure-page-start').value; const endDate = document.getElementById('closure-page-end').value; const reason = document.getElementById('closure-page-reason').value.trim() || "ปิดร้านพิเศษ";
+      if (!startDate || !endDate) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกวันที่เริ่มต้นและวันที่สิ้นสุดให้ครบถ้วน'); return; }
+      try {
+        const start = new Date(startDate); const end = new Date(endDate);
+        if (start > end) { await window.showAppModal('❌ แจ้งเตือน', 'วันที่สิ้นสุดต้องมากกว่าหรือเท่ากับวันที่เริ่มต้น'); return; }
+        let current = new Date(start);
+        while (current <= end) {
+          const dateStr = current.toISOString().split('T')[0];
+          await setDoc(doc(db, "cher_thai_store_closures", dateStr), { date: dateStr, reason: reason, timestamp: Date.now() });
+          current.setDate(current.getDate() + 1);
+        }
+        await window.showAppModal('✅ สำเร็จ', `บันทึกช่วงเวลาปิดร้านตั้งแต่วันที่ ${startDate} ถึง ${endDate} เรียบร้อยแล้ว`);
+      } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง'); }
+    };
+
+    window.reopenStore = async function(dateStr) {
+      let res = await window.showAppModal('🔓 ยืนยันเปิดร้าน', `ต้องการยกเลิกการปิดร้านวันที่ ${dateStr} ใช่หรือไม่?`, true);
+      if (res.success) {
+        try { await deleteDoc(doc(db, "cher_thai_store_closures", dateStr)); await window.showAppModal('✅ สำเร็จ', `เปิดทำการร้านวันที่ ${dateStr} ตามปกติเรียบร้อยแล้ว`); } 
+        catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถดำเนินการได้ กรุณาลองใหม่อีกครั้ง'); }
+      }
+    };
+
+    window.renderCustomerTable = function() {
+      const tbody = document.getElementById('customer-report-body'); const selectedDateFilter = document.getElementById('customer-report-date-picker').value; const searchKeyword = (document.getElementById('customer-search-input').value || "").toLowerCase().trim();
+      tbody.innerHTML = '';
+      let filtered = globalAllBookings.filter(b => {
+        const name = (b.customerName || "").toLowerCase(); const phone = (b.phone || "").toLowerCase();
+        const matchSearch = searchKeyword !== "" && (name.includes(searchKeyword) || phone.includes(searchKeyword));
+        const matchDate = !selectedDateFilter || b.bookingDate === selectedDateFilter;
+        return searchKeyword !== "" ? matchSearch : matchDate;
+      });
+      filtered.sort((a, b) => (b.bookingDate || "").localeCompare(a.bookingDate || ""));
+
+      if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #94a3b8;">ไม่พบข้อมูลการจองในระบบ</td></tr>'; return; }
+
+      filtered.forEach(b => {
+        const docId = b.id; const phone = (b.phone || "").trim();
+        let totalVisits = 0; let totalCanceled = 0;
+        if (phone !== "") {
+          totalVisits = globalAllBookings.filter(item => item.phone && item.phone.trim() === phone && item.status !== 'canceled' && item.status !== 'noshow').length;
+          totalCanceled = globalAllBookings.filter(item => item.phone && item.phone.trim() === phone && (item.status === 'canceled' || item.status === 'noshow')).length;
+        }
+
+        const assignedTableText = (b.assignedTables && b.assignedTables.length > 0) ? b.assignedTables.join(', ') : (b.tableNames ? b.tableNames.join(', ') : '-');
+        const statusMap = { 
+          'upcoming': '🟡 รอเข้าร้าน', 
+          'confirmed': '🔵 คอนเฟิมแล้ว', 
+          'late': '🟠 มาสาย (Late)',
+          'partial_seated': '🔵 มาก่อนบางส่วน (Partial)',
+          'seated': '🟢 กำลังทาน', 
+          'left': '✅ เช็คบิลแล้ว', 
+          'noshow': '❌ No Show', 
+          'canceled': '🚫 ยกเลิก (Canceled)' 
+        };
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${b.bookingDate || '-'}</b></td><td><b>${b.bookingTime || '-'}</b></td><td><b>${window.escapeHTML(b.customerName) || '-'}</b></td><td>${window.escapeHTML(b.phone) || '-'}</td>
+          <td style="text-align: center;"><span style="color: #334155; font-weight: bold;">มา ${totalVisits} ครั้ง</span> ${totalCanceled > 0 ? `<span style="color: #475569; font-weight: bold;"> (แคนเซิล ${totalCanceled})</span>` : ''}</td>
+          <td style="text-align: center;">${b.pax || '-'}</td><td><b>${assignedTableText}</b></td><td>${window.escapeHTML(b.note) || '-'}</td><td>${statusMap[b.status] || '🟡 รอเข้าร้าน'}</td>
+          <td style="text-align: center; white-space: nowrap;">
+            <button onclick="window.updateCustomerStatusFromReport('${docId}', 'confirmed')" class="sr-btn sr-btn-confirm" title="คอนเฟิมคิว">Confirm</button>
+            <button onclick="window.openScoreBar('${docId}')" class="sr-btn sr-btn-edit" title="แก้ไขข้อมูลด่วน">Edit</button>
+            <button onclick="window.updateCustomerStatusFromReport('${docId}', 'canceled')" class="sr-btn sr-btn-cancel" title="แคนเซิลคิว">Cancel</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
+
+    window.openScoreBar = function(docId) {
+      const targetBooking = globalAllBookings.find(b => b.id === docId); if (!targetBooking) return;
+      document.getElementById('edit-doc-id').value = docId; document.getElementById('edit-cust-name').value = targetBooking.customerName || ""; document.getElementById('edit-cust-phone').value = targetBooking.phone || ""; document.getElementById('edit-cust-time').value = (targetBooking.bookingTime || "").replace(':', ''); document.getElementById('edit-cust-pax').value = targetBooking.pax || "2";
+      const tablesArr = (targetBooking.assignedTables && targetBooking.assignedTables.length > 0) ? targetBooking.assignedTables : targetBooking.tableNames;
+      document.getElementById('edit-cust-tables').value = tablesArr ? tablesArr.join(', ') : "";
+      const scoreBar = document.getElementById('inline-score-bar'); scoreBar.style.display = 'block'; scoreBar.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.closeInlineEdit = function() { document.getElementById('inline-score-bar').style.display = 'none'; };
+
+    window.saveInlineEdit = async function() {
+      const docId = document.getElementById('edit-doc-id').value; const targetBooking = globalAllBookings.find(b => b.id === docId);
+      if (!targetBooking) return;
+
+      const newName = document.getElementById('edit-cust-name').value.trim(); const newPhone = document.getElementById('edit-cust-phone').value.trim(); const rawTime = document.getElementById('edit-cust-time').value.trim(); const newPax = document.getElementById('edit-cust-pax').value.trim(); const newTablesInput = document.getElementById('edit-cust-tables').value.trim();
+
+      if (!newName || !rawTime || !newPax || !newTablesInput) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
+
+      let cleanInput = rawTime.replace(/[^0-9]/g, ''); let newTime = "";
+      if (cleanInput.length === 4) { newTime = `${cleanInput.substring(0, 2)}:${cleanInput.substring(2, 4)}`; } 
+      else { await window.showAppModal('❌ แจ้งเตือน', 'รูปแบบเวลาไม่ถูกต้อง! กรุณากรอก 4 หลัก เช่น 1830'); return; }
+
+      const newTablesArr = newTablesInput.split(',').map(s => s.trim()).filter(s => s !== "");
+      for (let t of newTablesArr) {
+        if (!isTableFree(t, targetBooking.bookingDate, newTime, docId)) { await window.showAppModal('❌ แจ้งเตือน', `โต๊ะ ${t} ไม่ว่างในช่วงเวลา ${newTime} น. มีคิวจองทับซ้อนอยู่`); return; }
+      }
+
+      try {
+        await setDoc(doc(db, "cher_thai_restaurant_system", docId), { customerName: newName, phone: newPhone, bookingTime: newTime, pax: newPax, tableNames: newTablesArr, assignedTables: newTablesArr }, { merge: true });
+        await window.showAppModal('✅ สำเร็จ', 'บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว'); document.getElementById('inline-score-bar').style.display = 'none'; window.renderCustomerTable();
+      } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้'); }
+    };
+
+    window.promptDeleteCustomerRecord = async function() {
+      let res = await window.showAppModal('🔒 ยืนยันรหัสผ่านผู้จัดการ', 'กรุณากรอกรหัสผ่านเพื่อลบข้อมูลคิวนี้:', true, 'password');
+      if (res.success && res.value === "0000") {
+        const docId = document.getElementById('edit-doc-id').value; if (!docId) return;
+        try {
+          await deleteDoc(doc(db, "cher_thai_restaurant_system", docId)); await window.showAppModal('✅ สำเร็จ', 'ลบข้อมูลคิวลูกค้าออกจากระบบเรียบร้อยแล้ว'); document.getElementById('inline-score-bar').style.display = 'none'; window.renderCustomerTable();
+        } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้ กรุณาลองใหม่อีกครั้ง'); }
+      } else if (res.success) { await window.showAppModal('❌ แจ้งเตือน', 'รหัสผ่านไม่ถูกต้อง'); }
+    };
+
+    window.updateCustomerStatusFromReport = async function(docId, newStatus) {
+      try {
+        let updatePayload = { status: newStatus };
+        if (newStatus !== 'seated' && newStatus !== 'partial_seated') { 
+          updatePayload.assignedTables = []; 
+          updatePayload.seatedTimestamp = null; 
+        }
+        await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true }); window.renderCustomerTable();
+      } catch (err) { console.error(err); }
+    };
+
+    // ==========================================
+    // EVENT LISTENERS ฐานข้อมูล (Firestore Live Updates)
+    // ==========================================
+    onSnapshot(collection(db, "cher_thai_store_closures"), (snapshot) => {
+      globalClosedDates = {};
+      const closureListBody = document.getElementById('closure-list-body'); closureListBody.innerHTML = '';
+      let closures = []; snapshot.forEach(doc => { globalClosedDates[doc.id] = doc.data().reason; closures.push({ date: doc.id, reason: doc.data().reason }); });
+      closures.sort((a, b) => a.date.localeCompare(b.date));
+
+      if (closures.length === 0) { closureListBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #94a3b8;">ไม่มีรายการ</td></tr>'; } 
+      else { closures.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = `<td><b>${c.date}</b></td><td>${window.escapeHTML(c.reason)}</td><td style="text-align: center;"><button onclick="window.reopenStore('${c.date}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">ลบ/เปิด</button></td>`; closureListBody.appendChild(tr); }); }
+      renderAll();
+    });
+
+    onSnapshot(collection(db, "cher_thai_restaurant_system"), (snapshot) => {
+      globalAllBookings = [];
+      snapshot.forEach((firebaseDoc) => { globalAllBookings.push({ id: firebaseDoc.id, ...firebaseDoc.data() }); });
+      renderAll();
+      if (document.getElementById('customer-page').classList.contains('active')) { window.renderCustomerTable(); }
+    });
+
+    // 🌟 เริ่มต้นทำงานทันทีที่โหลดเว็บ
+    window.goToNow();
+
+    // Loop อัปเดต UI เบื้องหลังเงียบๆ
+    setInterval(() => { renderAll(); }, 10000);
+  </script>
+</body>
+</html>
