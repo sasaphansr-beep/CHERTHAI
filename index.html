@@ -54,6 +54,8 @@
     .sr-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
     .sr-btn-confirm { background: #0f172a; color: #ffffff; border-color: #0f172a; }
     .sr-btn-confirm:hover { background: #334155; }
+    .sr-btn-partial { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    .sr-btn-partial:hover { background: #0369a1; }
     .sr-btn-edit { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
     .sr-btn-edit:hover { background: #e2e8f0; }
     .sr-btn-cancel { background: #ffffff; color: #64748b; border-color: #cbd5e1; }
@@ -68,13 +70,13 @@
     .table-checkbox-item input[type="checkbox"]:checked + span { background-color: #0f172a; color: #ffffff; border-color: #020617; }
 
     /* =========================================
-       5. TIMELINE & CARDS (อัปเดตกล่องตารางให้ยืดสุดขอบจอ)
+       5. TIMELINE & CARDS
        ========================================= */
     .timeline-container { 
       background: white; 
       border-radius: 8px; 
-      overflow: auto; /* เปิดให้เลื่อนขึ้นลงได้ */
-      max-height: calc(100vh - 220px); /* 🌟 สูตรยืดกล่องให้พอดีจอ iPad/คอม ป้องกันการเหลือพื้นที่ว่าง */
+      overflow: auto;
+      max-height: calc(100vh - 220px);
       border: 1px solid #e2e8f0; 
     }
     table.timeline-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -93,18 +95,22 @@
        6. QUEUE SIDEBAR
        ========================================= */
     .layout-page-container { display: flex; gap: 15px; flex: 1; }
-    .queue-sidebar { width: 290px; flex-shrink: 0; background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-y: auto; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #1e293b; }
+    .queue-sidebar { width: 300px; flex-shrink: 0; background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-y: auto; max-height: calc(100vh - 180px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #1e293b; }
     .queue-sidebar.collapsed { width: 75px; padding: 8px; }
     .queue-sidebar.collapsed .sr-content, .queue-sidebar.collapsed .checkout-drop-zone, .queue-sidebar.collapsed h3 span:not(.short-title), .queue-sidebar.collapsed .sr-header span:not(.badge-count) { display: none; }
     .queue-sidebar.collapsed .sr-section { background: #0f172a; border: 1px solid #1e293b; text-align: center; margin-bottom: 4px; }
     .queue-sidebar.collapsed .sr-header { justify-content: center; padding: 6px; color: #94a3b8; font-size: 11px; }
 
-    .sr-section { margin-bottom: 6px; border-bottom: 1px solid #1e293b; background: #020617; border-radius: 6px; overflow: hidden; border: 1px solid #1e293b; }
+    .sr-section { margin-bottom: 6px; border-bottom: 1px solid #1e293b; background: #020617; border-radius: 6px; overflow: hidden; border: 1px solid #1e293b; transition: border-color 0.2s; }
+    .sr-section.drag-over { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
     .sr-header { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: bold; color: #94a3b8; cursor: pointer; user-select: none; }
     .sr-header:hover { background: #1e293b; color: #fff; }
     .sr-content { padding: 6px; display: none; background: #0f172a; min-height: 30px; }
     .sr-content.open { display: block; }
     .queue-item-drag { background-color: #1e293b; border-left: 3px solid #64748b; color: #f8fafc; padding: 6px 8px; border-radius: 4px; font-size: 11px; margin-bottom: 5px; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,0.2); border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155; }
+    .queue-item-drag.late-card { border-left-color: #f97316; background-color: #271a14; }
+    .queue-item-drag.partial-card { border-left-color: #0ea5e9; background-color: #0c2335; }
+    .queue-item-drag.seated-card { border-left-color: #10b981; }
     .checkout-drop-zone { background: #1e293b; border: 1px dashed #64748b; padding: 10px; border-radius: 6px; text-align: center; color: #cbd5e1; font-weight: bold; font-size: 11px; margin-top: 10px; }
 
     /* =========================================
@@ -115,11 +121,13 @@
 
     .table-box { background: #e2e8f0; border: 1px solid #cbd5e1; color: #334155; border-radius: 6px; padding: 2px; text-align: center; font-weight: bold; font-size: 11px; position: absolute; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; cursor: pointer; overflow-y: auto; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: background-color 0.2s; }
     .table-box.occupied { background-color: #ffffff; border-color: #94a3b8; }
+    .table-box.partial-occupied { background-color: #f0f9ff; border-color: #0284c7; }
     .table-box.round { border-radius: 50%; justify-content: center; align-items: center; }
 
     .table-occupant-chip { color: #ffffff; border-radius: 4px; padding: 2px 4px; font-size: 9px; width: 92%; box-sizing: border-box; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.1); margin-top: 2px; transition: all 0.3s; }
     
     .table-occupant-chip.status-green { background-color: #334155; }
+    .table-occupant-chip.status-partial { background-color: #0284c7; border: 1px solid #0369a1; }
     .table-occupant-chip.status-yellow { background-color: #f59e0b; color: #ffffff; font-weight: bold; border: 1px solid #b45309; text-shadow: 0 1px 1px rgba(0,0,0,0.3); } 
     .table-occupant-chip.status-red { background-color: #ef4444; color: #ffffff; font-weight: bold; border: 1px solid #b91c1c; text-shadow: 0 1px 1px rgba(0,0,0,0.3); animation: pulseAlert 1.5s infinite; } 
 
@@ -142,7 +150,7 @@
        8. MODAL & RESPONSIVE
        ========================================= */
     .custom-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 9999; justify-content: center; align-items: center; }
-    .custom-modal { background: white; padding: 24px; border-radius: 12px; width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #cbd5e1; animation: modalFadeIn 0.2s ease; }
+    .custom-modal { background: white; padding: 24px; border-radius: 12px; width: 390px; max-width: 90vw; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #cbd5e1; animation: modalFadeIn 0.2s ease; }
     @keyframes modalFadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
     @media print {
@@ -163,7 +171,7 @@
       .sidebar-text { display: block !important; font-size: 9px !important; }
       .main-content { height: auto; padding: 10px; padding-bottom: 75px; overflow: visible; }
       .layout-page-container { flex-direction: column; }
-      .queue-sidebar { width: 100% !important; max-height: 280px; }
+      .queue-sidebar { width: 100% !important; max-height: 340px; }
       .queue-sidebar.collapsed { width: 100% !important; max-height: 50px; }
       .restaurant-layout-box { width: 100%; box-sizing: border-box; }
     }
@@ -179,7 +187,7 @@
       <div id="app-modal-input-container" style="margin-bottom: 15px; display: none;">
         <input type="text" id="app-modal-input" style="text-align: center; font-size: 18px; letter-spacing: 2px; padding: 10px;">
       </div>
-      <div style="display: flex; gap: 8px; justify-content: flex-end;" id="app-modal-buttons">
+      <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;" id="app-modal-buttons">
         <button id="app-modal-btn-cancel" class="sr-btn" style="padding: 6px 14px;">ยกเลิก</button>
         <button id="app-modal-btn-ok" class="sr-btn sr-btn-confirm" style="padding: 6px 14px; font-weight: bold;">ตกลง</button>
       </div>
@@ -223,7 +231,6 @@
         <button onclick="window.goToNow()" style="padding: 6px 10px; background: #0f172a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">Go to Now</button>
       </div>
       <div style="display: flex; gap: 5px; align-items: center;" id="session-toggle-container">
-        <!-- ปุ่มสลับ Lunch / Dinner (ระบบจะกดให้อัตโนมัติด้วย Go to Now) -->
         <button id="session-btn-lunch" onclick="window.setSession('lunch')" class="sr-btn sr-btn-confirm" style="font-weight: bold; font-size: 12px;">🍴 Lunch</button>
         <button id="session-btn-dinner" onclick="window.setSession('dinner')" class="sr-btn" style="font-weight: bold; font-size: 12px;">🍷 Dinner</button>
       </div>
@@ -282,39 +289,61 @@
           <button onclick="window.toggleQueueSidebar()" id="toggle-queue-btn" style="padding: 6px 10px; background: #334155; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">◀ ย่อแถบคิว</button>
           <h1 style="margin: 0; font-size: 16px;">ผังร้านอาหาร</h1>
         </div>
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <span style="font-size: 12px; color: #475569; font-weight: bold;">(ข้อมูลซิงค์กับแถบวันที่ด้านบนอัตโนมัติ)</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 11px; color: #0284c7; font-weight: bold;">🔵 Partial Seated</span>
+          <span style="font-size: 11px; color: #10b981; font-weight: bold;">🟢 Seated</span>
+          <span style="font-size: 11px; color: #f97316; font-weight: bold;">🟠 Late</span>
         </div>
       </div>
       
       <div class="layout-page-container">
         <!-- แถบคิวซ้าย -->
         <div class="queue-sidebar" id="queue-sidebar-panel">
-          <h3 style="color: #f8fafc; margin-top:0; font-size: 13px; border-bottom: 1px solid #334155; padding-bottom: 6px;"><span class="short-title">📋 จัดการคิว</span></h3>
+          <h3 style="color: #f8fafc; margin-top:0; font-size: 13px; border-bottom: 1px solid #334155; padding-bottom: 6px;"><span class="short-title">📋 จัดการคิว (ลากการ์ดเพื่อเปลี่ยนหมวด)</span></h3>
+          
           <div class="sr-section">
             <div class="sr-header" onclick="window.toggleSection('sr-total-content')"><span>TOTAL</span><span id="sr-total-count" class="badge-count">0 (0)</span></div>
-            <div class="sr-content open" id="sr-total-content"><div id="sr-list-total" style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div></div>
+            <div class="sr-content" id="sr-total-content"><div id="sr-list-total" style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div></div>
           </div>
+
           <div class="sr-section drop-target" data-status="upcoming" id="upcoming-drop-zone">
-            <div class="sr-header" onclick="window.toggleSection('sr-upcoming-content')"><span>UPCOMING</span><span id="sr-upcoming-count" class="badge-count">0 (0)</span></div>
+            <div class="sr-header" onclick="window.toggleSection('sr-upcoming-content')"><span>UPCOMING</span><span id="sr-upcoming-count" class="badge-count">0</span></div>
             <div class="sr-content open" id="sr-upcoming-content"><div id="waiting-queue-container" style="min-height: 35px;"><div style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div></div></div>
           </div>
+
+          <!-- 🟠 หมวด LATE -->
+          <div class="sr-section drop-target" data-status="late" id="late-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-late-content')"><span style="color:#fb923c;">🟠 LATE (มาสาย)</span><span id="sr-late-count" class="badge-count">0</span></div>
+            <div class="sr-content open" id="sr-late-content"><div id="sr-list-late" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <!-- 🔵 หมวด PARTIAL SEATED -->
+          <div class="sr-section drop-target" data-status="partial_seated" id="partial-seated-drop-zone">
+            <div class="sr-header" onclick="window.toggleSection('sr-partial-content')"><span style="color:#38bdf8;">🔵 PARTIAL SEATED</span><span id="sr-partial-count" class="badge-count">0</span></div>
+            <div class="sr-content open" id="sr-partial-content"><div id="sr-list-partial" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
+          </div>
+
+          <!-- 🟢 หมวด SEATED -->
           <div class="sr-section drop-target" data-status="seated" id="seated-drop-zone">
-            <div class="sr-header" onclick="window.toggleSection('sr-seated-content')"><span>SEATED</span><span id="sr-seated-count" class="badge-count">0 (0)</span></div>
+            <div class="sr-header" onclick="window.toggleSection('sr-seated-content')"><span style="color:#34d399;">🟢 SEATED</span><span id="sr-seated-count" class="badge-count">0</span></div>
             <div class="sr-content open" id="sr-seated-content"><div id="sr-list-seated" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
           </div>
+
           <div class="sr-section drop-target" data-status="left" id="left-drop-zone">
             <div class="sr-header" onclick="window.toggleSection('sr-left-content')"><span>LEFT</span><span id="sr-left-count" class="badge-count">0</span></div>
             <div class="sr-content" id="sr-left-content"><div id="sr-list-left" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
           </div>
+
           <div class="sr-section drop-target" data-status="noshow" id="noshow-drop-zone">
             <div class="sr-header" onclick="window.toggleSection('sr-noshow-content')"><span>NO SHOW</span><span id="sr-noshow-count" class="badge-count">0</span></div>
             <div class="sr-content" id="sr-noshow-content"><div id="sr-list-noshow" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
           </div>
+
           <div class="sr-section drop-target" data-status="canceled" id="canceled-drop-zone">
             <div class="sr-header" onclick="window.toggleSection('sr-canceled-content')"><span>CANCELED</span><span id="sr-canceled-count" class="badge-count">0</span></div>
             <div class="sr-content" id="sr-canceled-content"><div id="sr-list-canceled" style="min-height: 35px; font-size: 11px; color: #94a3b8;">ไม่มีรายการ</div></div>
           </div>
+
           <div class="checkout-drop-zone" id="checkout-zone">💵 เช็คบิลด่วน (ลากมาวางที่นี่)</div>
         </div>
 
@@ -438,7 +467,7 @@
        JAVASCRIPT: UI & ฟังก์ชันพื้นฐาน
        ========================================= -->
   <script>
-    function showAppModal(title, htmlContent, isConfirm = false, inputType = null) {
+    function showAppModal(title, htmlContent, isConfirm = false, inputType = null, extraAction = null) {
       return new Promise((resolve) => {
         const modal = document.getElementById('app-modal');
         const titleEl = document.getElementById('app-modal-title');
@@ -470,8 +499,15 @@
         const buttonsContainer = btnOk.parentNode;
         buttonsContainer.querySelectorAll('.custom-action-btn').forEach(b => b.remove());
 
-        if (isConfirm) { btnCancel.style.display = 'block'; btnOk.style.display = 'block'; btnOk.innerText = 'ตกลง'; } 
-        else { btnCancel.style.display = 'none'; btnOk.style.display = 'block'; btnOk.innerText = 'ปิด'; }
+        if (isConfirm) { 
+          btnCancel.style.display = 'block'; 
+          btnOk.style.display = 'block'; 
+          btnOk.innerText = extraAction ? 'Seated (นั่งครบแล้ว)' : 'ตกลง'; 
+        } else { 
+          btnCancel.style.display = 'none'; 
+          btnOk.style.display = 'block'; 
+          btnOk.innerText = 'ปิด'; 
+        }
 
         modal.style.display = 'flex';
 
@@ -480,8 +516,20 @@
         btnOk.parentNode.replaceChild(newBtnOk, btnOk);
         btnCancel.parentNode.replaceChild(newBtnCancel, btnCancel);
 
-        newBtnOk.onclick = function() { modal.style.display = 'none'; resolve({ success: true, value: inputEl.value }); };
-        newBtnCancel.onclick = function() { modal.style.display = 'none'; resolve({ success: false, value: null }); };
+        if (extraAction) {
+          const extraBtn = document.createElement('button');
+          extraBtn.className = 'sr-btn sr-btn-partial custom-action-btn';
+          extraBtn.style.cssText = 'padding: 6px 12px; font-weight: bold;';
+          extraBtn.innerText = extraAction.label;
+          extraBtn.onclick = function() {
+            modal.style.display = 'none';
+            resolve({ success: true, action: extraAction.value, value: inputEl.value });
+          };
+          buttonsContainer.insertBefore(extraBtn, newBtnOk);
+        }
+
+        newBtnOk.onclick = function() { modal.style.display = 'none'; resolve({ success: true, action: 'ok', value: inputEl.value }); };
+        newBtnCancel.onclick = function() { modal.style.display = 'none'; resolve({ success: false, action: 'cancel', value: null }); };
       });
     }
 
@@ -508,7 +556,7 @@
       }, 100);
     };
     window.escapeHTML = function(str) {
-      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])) : '';
+      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
     };
   </script>
 
@@ -531,11 +579,6 @@
 
     const app = initializeApp(firebaseConfig);
 
-    // ==========================================
-    // 🛡️ FIREBASE APP CHECK — กันไม่ให้ใครเรียก Firestore ตรงๆ
-    // นอกเหนือจากผ่านหน้าเว็บนี้เท่านั้น
-    // 🔑 Site Key จาก reCAPTCHA v3 ใส่เรียบร้อยแล้ว
-    // ==========================================
     const appCheck = initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider('6Lc1GmstAAAAAPDGf9NKmrIdft6qhbhPBOlraBF_'),
       isTokenAutoRefreshEnabled: true
@@ -578,14 +621,12 @@
     bookingDateInput.value = todayStr;
     customerReportDatePicker.value = todayStr;
 
-    // ล็อคไม่ให้จองย้อนหลัง
     const maxDate = new Date();
     maxDate.setMonth(maxDate.getMonth() + 2);
     bookingDateInput.min = todayStr;
     bookingDateInput.max = maxDate.toISOString().split('T')[0];
 
     let globalAllBookings = [];
-    let globalActiveBookings = [];
     let globalClosedDates = {};
     let currentSession = 'lunch';
 
@@ -948,10 +989,19 @@
         }
       });
 
-      const waitingQueueContainer = document.getElementById('waiting-queue-container'); const srListTotal = document.getElementById('sr-list-total'); const srListSeated = document.getElementById('sr-list-seated'); const srListLeft = document.getElementById('sr-list-left'); const srListNoshow = document.getElementById('sr-list-noshow'); const srListCanceled = document.getElementById('sr-list-canceled');
+      const waitingQueueContainer = document.getElementById('waiting-queue-container'); 
+      const srListTotal = document.getElementById('sr-list-total'); 
+      const srListLate = document.getElementById('sr-list-late');
+      const srListPartial = document.getElementById('sr-list-partial');
+      const srListSeated = document.getElementById('sr-list-seated'); 
+      const srListLeft = document.getElementById('sr-list-left'); 
+      const srListNoshow = document.getElementById('sr-list-noshow'); 
+      const srListCanceled = document.getElementById('sr-list-canceled');
 
       if (waitingQueueContainer) waitingQueueContainer.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div>';
       if (srListTotal) srListTotal.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px;">ไม่มีรายการ</div>';
+      if (srListLate) srListLate.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ลากคิวมาสายมาวางที่นี่</div>';
+      if (srListPartial) srListPartial.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ลากคิวที่มาบางส่วนมาวางที่นี่</div>';
       if (srListSeated) srListSeated.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
       if (srListLeft) srListLeft.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
       if (srListNoshow) srListNoshow.innerHTML = '<div style="font-size: 11px; color: #94a3b8; padding: 4px; min-height:35px;">ไม่มีรายการ</div>';
@@ -970,24 +1020,28 @@
         sessionBookings.sort((a, b) => (a.bookingTime || "").localeCompare(b.bookingTime || ""));
         let activeCount = sessionBookings.filter(b => b.status !== 'left' && b.status !== 'noshow' && b.status !== 'canceled').length;
         let activePeople = sessionBookings.filter(b => b.status !== 'left' && b.status !== 'noshow' && b.status !== 'canceled').reduce((sum, b) => sum + parseInt(b.pax || 0), 0);
-        let upcomingCount = 0; let seatedCount = 0; let leftCount = 0; let noshowCount = 0; let canceledCount = 0;
+        
+        let upcomingCount = 0; 
+        let lateCount = 0;
+        let partialCount = 0;
+        let seatedCount = 0; 
+        let leftCount = 0; 
+        let noshowCount = 0; 
+        let canceledCount = 0;
 
         if (srListTotal && activeCount > 0) srListTotal.innerHTML = '';
-        if (srListSeated && seatedCount > 0) srListSeated.innerHTML = '';
-        if (srListLeft && leftCount > 0) srListLeft.innerHTML = '';
-        if (srListNoshow && noshowCount > 0) srListNoshow.innerHTML = '';
-        if (srListCanceled && canceledCount > 0) srListCanceled.innerHTML = '';
-        if (waitingQueueContainer && upcomingCount > 0) waitingQueueContainer.innerHTML = '';
 
         sessionBookings.forEach(data => {
-          const docId = data.id; const status = data.status || 'upcoming'; const hasAssigned = data.assignedTables && data.assignedTables.length > 0;
+          const docId = data.id; 
+          const status = data.status || 'upcoming'; 
+          const hasAssigned = data.assignedTables && data.assignedTables.length > 0;
           const phoneText = data.phone ? ` | 📞 ${window.escapeHTML(data.phone)}` : '';
           const safeName = window.escapeHTML(data.customerName);
 
           if (status !== 'left' && status !== 'noshow' && status !== 'canceled') {
-            if (upcomingCount === 0 && activeCount === 1) srListTotal.innerHTML = '';
             const totalItem = document.createElement('div'); totalItem.style.cssText = "padding: 5px; border-bottom: 1px solid #1e293b; font-size: 11px;";
-            totalItem.innerHTML = `<b>${data.bookingTime}</b> - ${safeName} (${data.pax} Pax) [${hasAssigned ? 'นั่งโต๊ะ: ' + data.assignedTables.join(', ') : 'รอเข้าร้าน'}]`;
+            let statusLabel = hasAssigned ? 'นั่งโต๊ะ: ' + data.assignedTables.join(', ') : (status === 'late' ? '🟠 มาสาย' : 'รอเข้าร้าน');
+            totalItem.innerHTML = `<b>${data.bookingTime}</b> - ${safeName} (${data.pax} Pax) [${statusLabel}]`;
             srListTotal.appendChild(totalItem);
           }
 
@@ -996,19 +1050,82 @@
             const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true;
             card.innerHTML = `✅ <b>${safeName}</b> (${data.pax} Pax) ⏰${data.bookingTime} ${phoneText}`;
             card.addEventListener('dragstart', (e) => e.dataTransfer.setData('bookingId', docId)); srListLeft.appendChild(card);
+
           } else if (status === 'noshow') {
             noshowCount++; if (noshowCount === 1) srListNoshow.innerHTML = '';
             const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true; card.style.borderColor = '#64748b';
             card.innerHTML = `❌ <b>${safeName}</b> (${data.pax} Pax) ⏰${data.bookingTime}`;
             card.addEventListener('dragstart', (e) => e.dataTransfer.setData('bookingId', docId)); srListNoshow.appendChild(card);
+
           } else if (status === 'canceled') {
             canceledCount++; if (canceledCount === 1) srListCanceled.innerHTML = '';
             const card = document.createElement('div'); card.className = 'queue-item-drag'; card.draggable = true; card.style.borderColor = '#475569';
             card.innerHTML = `🚫 <b>${safeName}</b> (${data.pax} Pax) ⏰${data.bookingTime} <button onclick="window.updateStatus('${docId}', 'upcoming')" style="float:right; background:#334155; color:white; border:none; padding:1px 5px; border-radius:3px; cursor:pointer; font-size:9px;">คืนคิว</button>`;
             card.addEventListener('dragstart', (e) => e.dataTransfer.setData('bookingId', docId)); srListCanceled.appendChild(card);
+
+          } else if (status === 'late') {
+            lateCount++; if (lateCount === 1) srListLate.innerHTML = '';
+            const card = document.createElement('div'); card.className = 'queue-item-drag late-card'; card.draggable = true;
+            let combinedBadge = data.tableNames.length > 1 ? ` 🔗[${data.tableNames.join(', ')}]` : '';
+            card.innerHTML = `
+              <div>🟠 <b>${safeName}</b> (${data.pax} Pax)${combinedBadge}</div>
+              <div style="font-size: 10px; color: #fdba74;">⏰ จอง ${data.bookingTime} น. (โต๊ะ: ${data.tableNames.join(', ')}${phoneText})</div>
+            `;
+            card.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
+            card.addEventListener('click', async () => { window.seatCustomer(docId, data.tableNames); });
+            srListLate.appendChild(card);
+
+          } else if (status === 'partial_seated') {
+            partialCount++; if (partialCount === 1) srListPartial.innerHTML = '';
+            const partialItem = document.createElement('div');
+            partialItem.className = 'queue-item-drag partial-card';
+            partialItem.draggable = true;
+            partialItem.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
+
+            const now = new Date(); const seatedMs = data.seatedTimestamp ? (now.getTime() - data.seatedTimestamp) : 0; const seatedMins = Math.floor(seatedMs / 60000);
+            const assignedList = (data.assignedTables && data.assignedTables.length > 0) ? data.assignedTables : data.tableNames;
+
+            partialItem.innerHTML = `
+              <div>🔵 <b>โต๊ะ ${assignedList.join(', ')}</b>: ${safeName} (${data.pax} Pax)</div>
+              <div style="font-size: 10px; color: #7dd3fc; margin-top:2px;">
+                มาก่อนบางส่วน (${seatedMins} น.) 
+                <button onclick="event.stopPropagation(); window.completePartialSeating('${docId}')" style="float:right; background:#10b981; color:white; border:none; padding:2px 6px; border-radius:3px; cursor:pointer; font-size:9px; font-weight:bold;">ครบแล้ว (Seated)</button>
+              </div>
+            `;
+            srListPartial.appendChild(partialItem);
+
+            assignedList.forEach(tName => {
+              const box = document.getElementById(`layout-${tName.replace('/', '_')}`);
+              if (box) {
+                box.classList.add('partial-occupied');
+                const chip = document.createElement('div');
+                chip.className = 'table-occupant-chip status-partial';
+                chip.draggable = true;
+                chip.title = 'ลูกค้ามาก่อนบางส่วน — คลิกเพื่อเปลี่ยนเป็น Seated หรือเช็คบิล';
+                chip.innerHTML = `🔵บางส่วน ${safeName}`;
+
+                chip.addEventListener('dragstart', (e) => { e.stopPropagation(); e.dataTransfer.setData('bookingId', docId); });
+                chip.addEventListener('click', async (e) => {
+                  e.stopPropagation();
+                  let msg = `🔵 ข้อมูลโต๊ะ ${tName} (Partial Seated)<br>👤 ลูกค้า: ${safeName} (${data.pax} Pax)<br>⏰ เวลาจอง: ${data.bookingTime} น.<br>⏱️ นั่งรอเพื่อนมาแล้ว ${seatedMins} นาที<br><br>เลือกดำเนินการ:`;
+                  let res = await window.showAppModal('🔵 ลูกค้ามาก่อนบางส่วน', msg, true, null, { label: '✅ ครบแล้ว (Seated)', value: 'complete_seat' });
+                  if (res.success && res.action === 'complete_seat') {
+                    window.completePartialSeating(docId);
+                  } else if (res.success && res.action === 'ok') {
+                    let confirmBill = await window.showAppModal('💵 เช็คบิล', `ต้องการเช็คบิล / ให้คุณ ${safeName} ลุกจากโต๊ะ ${tName} ใช่หรือไม่?`, true);
+                    if (confirmBill.success) window.updateStatus(docId, 'left');
+                  }
+                });
+                box.appendChild(chip);
+              }
+            });
+
           } else if (status === 'seated') {
             seatedCount++; if (seatedCount === 1) srListSeated.innerHTML = '';
-            const seatedItem = document.createElement('div'); seatedItem.style.cssText = "padding: 5px; border-bottom: 1px solid #1e293b; font-size: 11px;";
+            const seatedItem = document.createElement('div'); 
+            seatedItem.className = 'queue-item-drag seated-card';
+            seatedItem.draggable = true;
+            seatedItem.addEventListener('dragstart', (e) => { e.dataTransfer.setData('bookingId', docId); });
             
             const now = new Date(); const seatedMs = data.seatedTimestamp ? (now.getTime() - data.seatedTimestamp) : 0; const seatedMins = Math.floor(seatedMs / 60000);
             let timerBadge = "";
@@ -1020,7 +1137,7 @@
               timerBadge = `<span style="color:#10b981;">[ทานอยู่: ${seatedMins} นาที]</span>`;
             }
 
-            seatedItem.innerHTML = `<b>โต๊ะ ${data.assignedTables.join(', ')}</b>: ${safeName} (${data.pax} Pax) ${timerBadge} <button onclick="window.unseatCustomer('${docId}')" style="float:right; background:#ef4444; color:white; border:none; padding:1px 5px; border-radius:3px; cursor:pointer; font-size:9px;">ดึงกลับคิว</button>`;
+            seatedItem.innerHTML = `<b>โต๊ะ ${data.assignedTables.join(', ')}</b>: ${safeName} (${data.pax} Pax) ${timerBadge} <button onclick="event.stopPropagation(); window.unseatCustomer('${docId}')" style="float:right; background:#ef4444; color:white; border:none; padding:1px 5px; border-radius:3px; cursor:pointer; font-size:9px;">ดึงกลับคิว</button>`;
             srListSeated.appendChild(seatedItem);
 
             data.assignedTables.forEach(tName => {
@@ -1062,6 +1179,8 @@
 
         document.getElementById('sr-total-count').innerText = `${activeCount} (${activePeople})`;
         document.getElementById('sr-upcoming-count').innerText = `${upcomingCount}`;
+        document.getElementById('sr-late-count').innerText = `${lateCount}`;
+        document.getElementById('sr-partial-count').innerText = `${partialCount}`;
         document.getElementById('sr-seated-count').innerText = `${seatedCount}`;
         document.getElementById('sr-left-count').innerText = `${leftCount}`;
         document.getElementById('sr-noshow-count').innerText = `${noshowCount}`;
@@ -1076,23 +1195,54 @@
       if (bookingId) { try { await setDoc(doc(db, "cher_thai_restaurant_system", bookingId), { status: 'left', assignedTables: [] }, { merge: true }); } catch (err) { console.error(err); } }
     });
 
-    window.seatCustomer = async function(docId, tableNamesArr) {
+    // 🪑 จัดโต๊ะ (เลือกได้ทั้ง Seated และ Partial Seated)
+    window.seatCustomer = async function(docId, tableNamesArr, forceMode = null) {
       const targetBooking = globalAllBookings.find(b => b.id === docId);
       if (!targetBooking) return;
-      let confirmSeat = await window.showAppModal('🪑 ยืนยันการจัดโต๊ะ', `ต้องการให้คุณ <b>${window.escapeHTML(targetBooking.customerName)}</b> (${targetBooking.pax} Pax) นั่งที่โต๊ะ <b>${tableNamesArr.join(', ')}</b> ใช่หรือไม่?`, true);
-      if (!confirmSeat.success) return;
+
+      let chosenStatus = forceMode;
+
+      if (!chosenStatus) {
+        let confirmSeat = await window.showAppModal(
+          '🪑 ยืนยันการจัดโต๊ะ',
+          `ต้องการให้คุณ <b>${window.escapeHTML(targetBooking.customerName)}</b> (${targetBooking.pax} Pax) นั่งที่โต๊ะ <b>${tableNamesArr.join(', ')}</b><br><br>เลือกรูปแบบการเข้าโต๊ะ:`,
+          true,
+          null,
+          { label: '🔵 Partial Seated (มาก่อนบางส่วน)', value: 'partial_seated' }
+        );
+        if (!confirmSeat.success) return;
+        chosenStatus = (confirmSeat.action === 'partial_seated') ? 'partial_seated' : 'seated';
+      }
 
       const now = new Date();
       const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const diffMins = timeToMinutes(targetBooking.bookingTime) - (now.getHours() * 60 + now.getMinutes());
 
-      let updatePayload = { status: 'seated', assignedTables: tableNamesArr, seatedTimestamp: Date.now() };
+      let updatePayload = { 
+        status: chosenStatus, 
+        assignedTables: tableNamesArr, 
+        seatedTimestamp: targetBooking.seatedTimestamp || Date.now() 
+      };
 
-      if (diffMins > 15) {
+      if (diffMins > 15 && targetBooking.status !== 'seated' && targetBooking.status !== 'partial_seated') {
         let resTime = await window.showAppModal('🕒 แจ้งเตือนเวลา', `ลูกค้ามาถึงก่อนเวลาจอง (${targetBooking.bookingTime} น.) ตั้ง ${diffMins} นาที<br><br>ต้องการเลื่อนเวลาเริ่มนับรอบเป็น ${currentTimeStr} น. เลยหรือไม่?`, true);
         if (resTime.success) { updatePayload.bookingTime = currentTimeStr; }
       }
       try { await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true }); } catch (err) { console.error(err); }
+    };
+
+    // 🔵 -> 🟢 เปลี่ยนจาก Partial Seated เป็น Seated เมื่อมากันครบ
+    window.completePartialSeating = async function(docId) {
+      const targetBooking = globalAllBookings.find(b => b.id === docId);
+      if (!targetBooking) return;
+      const assigned = (targetBooking.assignedTables && targetBooking.assignedTables.length > 0) ? targetBooking.assignedTables : targetBooking.tableNames;
+      try {
+        await setDoc(doc(db, "cher_thai_restaurant_system", docId), {
+          status: 'seated',
+          assignedTables: assigned,
+          seatedTimestamp: targetBooking.seatedTimestamp || Date.now()
+        }, { merge: true });
+      } catch (err) { console.error(err); }
     };
 
     window.unseatCustomer = async function(docId) {
@@ -1102,24 +1252,52 @@
     window.updateStatus = async function(docId, newStatus) {
       try {
         let updatePayload = { status: newStatus };
-        if (newStatus !== 'seated') { updatePayload.assignedTables = []; updatePayload.seatedTimestamp = null; }
+        if (newStatus !== 'seated' && newStatus !== 'partial_seated') { 
+          updatePayload.assignedTables = []; 
+          updatePayload.seatedTimestamp = null; 
+        }
         await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true });
       } catch (err) { console.error(err); }
     };
 
+    // 🌟 รองรับการลากการ์ดไปวางในทุกหมวดหมู่ (Upcoming / Late / Partial Seated / Seated / Left / No Show / Canceled)
     document.querySelectorAll('.drop-target').forEach(zone => {
-      zone.addEventListener('dragover', (e) => e.preventDefault());
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('drag-over');
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('drag-over');
+      });
       zone.addEventListener('drop', async (e) => {
         e.preventDefault();
+        zone.classList.remove('drag-over');
         const bookingId = e.dataTransfer.getData('bookingId');
         const targetStatus = zone.getAttribute('data-status');
         if (bookingId && targetStatus) {
-          if (targetStatus === 'seated') {
-            const targetBooking = globalAllBookings.find(b => b.id === bookingId);
-            const defaultTable = targetBooking ? (targetBooking.tableNames[0] || '3') : '3';
-            window.seatCustomer(bookingId, [defaultTable]);
+          const targetBooking = globalAllBookings.find(b => b.id === bookingId);
+          if (!targetBooking) return;
+
+          if (targetStatus === 'seated' || targetStatus === 'partial_seated') {
+            const tablesToSeat = (targetBooking.assignedTables && targetBooking.assignedTables.length > 0)
+              ? targetBooking.assignedTables
+              : (targetBooking.tableNames && targetBooking.tableNames.length > 0 ? targetBooking.tableNames : ['3']);
+            
+            const startMin = timeToMinutes(targetBooking.bookingTime);
+            const overlapCheck = checkOverlap(tablesToSeat, startMin, viewDatePicker.value, bookingId);
+            if (overlapCheck.isOverlap) {
+              await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถลงโต๊ะได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`);
+              return;
+            }
+            window.seatCustomer(bookingId, tablesToSeat, targetStatus);
           } else {
-            try { await setDoc(doc(db, "cher_thai_restaurant_system", bookingId), { status: targetStatus, assignedTables: [], seatedTimestamp: null }, { merge: true }); } catch (err) { console.error(err); }
+            try { 
+              await setDoc(doc(db, "cher_thai_restaurant_system", bookingId), { 
+                status: targetStatus, 
+                assignedTables: [], 
+                seatedTimestamp: null 
+              }, { merge: true }); 
+            } catch (err) { console.error(err); }
           }
         }
       });
@@ -1236,7 +1414,16 @@
         }
 
         const assignedTableText = (b.assignedTables && b.assignedTables.length > 0) ? b.assignedTables.join(', ') : (b.tableNames ? b.tableNames.join(', ') : '-');
-        const statusMap = { 'upcoming': '🟡 รอเข้าร้าน', 'confirmed': '🔵 คอนเฟิมแล้ว', 'seated': '🟢 กำลังทาน', 'left': '✅ เช็คบิลแล้ว', 'noshow': '❌ No Show', 'canceled': '🚫 ยกเลิก (Canceled)' };
+        const statusMap = { 
+          'upcoming': '🟡 รอเข้าร้าน', 
+          'confirmed': '🔵 คอนเฟิมแล้ว', 
+          'late': '🟠 มาสาย (Late)',
+          'partial_seated': '🔵 มาก่อนบางส่วน (Partial)',
+          'seated': '🟢 กำลังทาน', 
+          'left': '✅ เช็คบิลแล้ว', 
+          'noshow': '❌ No Show', 
+          'canceled': '🚫 ยกเลิก (Canceled)' 
+        };
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1299,7 +1486,10 @@
     window.updateCustomerStatusFromReport = async function(docId, newStatus) {
       try {
         let updatePayload = { status: newStatus };
-        if (newStatus !== 'seated') { updatePayload.assignedTables = []; updatePayload.seatedTimestamp = null; }
+        if (newStatus !== 'seated' && newStatus !== 'partial_seated') { 
+          updatePayload.assignedTables = []; 
+          updatePayload.seatedTimestamp = null; 
+        }
         await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true }); window.renderCustomerTable();
       } catch (err) { console.error(err); }
     };
