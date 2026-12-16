@@ -656,6 +656,21 @@
       return { openTime, closeTime };
     }
 
+    function isTimeWithinStoreHours(dateStr, timeStr) {
+      const mins = timeToMinutes(timeStr);
+      const lunchHours = getStoreHours(dateStr, 'lunch');
+      const dinnerHours = getStoreHours(dateStr, 'dinner');
+
+      const inLunch = lunchHours && mins >= timeToMinutes(lunchHours.openTime) && mins <= timeToMinutes(lunchHours.closeTime);
+      const inDinner = dinnerHours && mins >= timeToMinutes(dinnerHours.openTime) && mins <= timeToMinutes(dinnerHours.closeTime);
+
+      return {
+        valid: Boolean(inLunch || inDinner),
+        lunchHours,
+        dinnerHours
+      };
+    }
+
     function isMonday(dateStr) {
       if (!dateStr) return false;
       const parts = dateStr.split('-');
@@ -745,7 +760,7 @@
       if (custTime) custTime.value = `${hStr}:${mStr}`;
 
       const hours = now.getHours();
-      window.setSession((hours < 17) ? 'lunch' : 'dinner'); 
+      window.setSession((hours < 18) ? 'lunch' : 'dinner'); 
     };
 
     window.setCustomerReportToday = function() {
@@ -873,6 +888,18 @@
       if (!name) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณากรอกชื่อลูกค้าก่อน!'); return; }
       if (selectedTables.length === 0) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกโต๊ะอย่างน้อย 1 โต๊ะ!'); return; }
       if (!timeVal) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาระบุเวลาจอง!'); return; }
+
+      // ⛔ บล็อกการจองที่อยู่นอกเวลาเปิด-ปิดของวันนั้นๆ
+      const hoursCheck = isTimeWithinStoreHours(targetDate, timeVal);
+      if (!hoursCheck.valid) {
+        const lunchText = hoursCheck.lunchHours ? `Lunch: ${hoursCheck.lunchHours.openTime} - ${hoursCheck.lunchHours.closeTime}` : 'Lunch: ปิด';
+        const dinnerText = hoursCheck.dinnerHours ? `Dinner: ${hoursCheck.dinnerHours.openTime} - ${hoursCheck.dinnerHours.closeTime}` : 'Dinner: ปิด';
+        await window.showAppModal(
+          '⛔ ไม่สามารถบันทึกการจองได้',
+          `เวลา <b>${timeVal} น.</b> ของวันที่ <b>${targetDate}</b> อยู่นอกเวลาเปิดให้บริการ<br><br><b>เวลาเปิดทำการของวันนี้:</b><br>• ${lunchText}<br>• ${dinnerText}`
+        );
+        return;
+      }
 
       const newStartMin = timeToMinutes(timeVal);
       const overlapCheck = checkOverlap(selectedTables, newStartMin, targetDate);
