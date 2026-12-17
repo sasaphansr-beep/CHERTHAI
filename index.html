@@ -468,7 +468,10 @@
        ========================================= -->
   <script>
     function escapeHTMLFn(str) {
-      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
+      if (!str) return "";
+      const div = document.createElement("div");
+      div.textContent = String(str);
+      return div.innerHTML;
     }
 
     function showAppModalFn(title, htmlContent, isConfirm = false, inputType = null, extraAction = null) {
@@ -588,8 +591,10 @@
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 
     const safeEscape = (str) => {
-      if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
-      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
+      if (!str) return "";
+      const div = document.createElement("div");
+      div.textContent = String(str);
+      return div.innerHTML;
     };
 
     const safeModal = async (title, htmlContent, isConfirm = false, inputType = null, extraAction = null) => {
