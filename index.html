@@ -467,7 +467,11 @@
        JAVASCRIPT: UI & ฟังก์ชันพื้นฐาน
        ========================================= -->
   <script>
-    function showAppModal(title, htmlContent, isConfirm = false, inputType = null, extraAction = null) {
+    function escapeHTMLFn(str) {
+      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
+    }
+
+    function showAppModalFn(title, htmlContent, isConfirm = false, inputType = null, extraAction = null) {
       return new Promise((resolve) => {
         const modal = document.getElementById('app-modal');
         const titleEl = document.getElementById('app-modal-title');
@@ -476,6 +480,22 @@
         const inputEl = document.getElementById('app-modal-input');
         const btnCancel = document.getElementById('app-modal-btn-cancel');
         const btnOk = document.getElementById('app-modal-btn-ok');
+
+        if (!modal || !titleEl || !contentEl || !btnOk || !btnCancel) {
+          if (inputType === 'password') {
+            const pwd = window.prompt(title.replace(/<[^>]*>/g, ''));
+            resolve({ success: pwd !== null, action: pwd !== null ? 'ok' : 'cancel', value: pwd });
+            return;
+          }
+          if (isConfirm) {
+            const ok = window.confirm(htmlContent.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''));
+            resolve({ success: ok, action: ok ? 'ok' : 'cancel', value: null });
+          } else {
+            window.alert(htmlContent.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''));
+            resolve({ success: true, action: 'ok', value: null });
+          }
+          return;
+        }
 
         titleEl.innerHTML = title;
         contentEl.innerHTML = htmlContent;
@@ -533,7 +553,9 @@
       });
     }
 
-    window.showAppModal = showAppModal;
+    window.escapeHTML = escapeHTMLFn;
+    window.showAppModal = showAppModalFn;
+
     window.toggleSidebar = function() {
       const sidebar = document.getElementById('sidebar');
       sidebar.classList.toggle('collapsed');
@@ -555,9 +577,6 @@
         }
       }, 100);
     };
-    window.escapeHTML = function(str) {
-      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
-    };
   </script>
 
   <!-- =========================================
@@ -567,6 +586,30 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+
+    const safeEscape = (str) => {
+      if (typeof window.escapeHTML === 'function') return window.escapeHTML(str);
+      return str ? String(str).replace(/[&<>'"]/g, tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag])) : '';
+    };
+
+    const safeModal = async (title, htmlContent, isConfirm = false, inputType = null, extraAction = null) => {
+      if (typeof window.showAppModal === 'function') {
+        return await window.showAppModal(title, htmlContent, isConfirm, inputType, extraAction);
+      }
+      if (inputType === 'password') {
+        const pwd = window.prompt(title.replace(/<[^>]*>/g, ''));
+        return { success: pwd !== null, action: pwd !== null ? 'ok' : 'cancel', value: pwd };
+      }
+      if (isConfirm) {
+        const ok = window.confirm(htmlContent.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''));
+        return { success: ok, action: ok ? 'ok' : 'cancel', value: null };
+      }
+      window.alert(htmlContent.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''));
+      return { success: true, action: 'ok', value: null };
+    };
+
+    if (typeof window.escapeHTML !== 'function') window.escapeHTML = safeEscape;
+    if (typeof window.showAppModal !== 'function') window.showAppModal = safeModal;
 
     const firebaseConfig = {
       apiKey: "AIzaSyDZZGaMx86u09DLVyE5l63uRJp24Gwvh5o",
@@ -691,7 +734,7 @@
     }
 
     window.checkPasswordAndSwitch = async function(element) {
-      let res = await window.showAppModal('🔒 ยืนยันรหัสผ่านผู้จัดการ', 'กรุณากรอกรหัสผ่านเพื่อเข้าสู่หน้าตั้งค่าปิดร้าน:', true, 'password');
+      let res = await safeModal('🔒 ยืนยันรหัสผ่านผู้จัดการ', 'กรุณากรอกรหัสผ่านเพื่อเข้าสู่หน้าตั้งค่าปิดร้าน:', true, 'password');
       if (res.success && res.value === "0000") {
         window.switchPage('closure-page', element);
         const now = new Date();
@@ -699,7 +742,7 @@
         document.getElementById('closure-page-start').value = localToday;
         document.getElementById('closure-page-end').value = localToday;
       } else if (res.success) {
-        await window.showAppModal('❌ แจ้งเตือน', 'รหัสผ่านไม่ถูกต้อง');
+        await safeModal('❌ แจ้งเตือน', 'รหัสผ่านไม่ถูกต้อง');
       }
     };
 
@@ -872,8 +915,8 @@
 
     window.saveBooking = async function() {
       const targetDate = bookingDateInput.value;
-      if (isMonday(targetDate)) { await window.showAppModal('❌ แจ้งเตือน', 'ไม่สามารถจองได้! ร้านหยุดทุกวันจันทร์'); return; }
-      if (globalClosedDates[targetDate]) { await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถจองได้! วันที่ ${targetDate} ร้านปิดทำการพิเศษ (${window.escapeHTML(globalClosedDates[targetDate])})`); return; }
+      if (isMonday(targetDate)) { await safeModal('❌ แจ้งเตือน', 'ไม่สามารถจองได้! ร้านหยุดทุกวันจันทร์'); return; }
+      if (globalClosedDates[targetDate]) { await safeModal('❌ แจ้งเตือน', `ไม่สามารถจองได้! วันที่ ${targetDate} ร้านปิดทำการพิเศษ (${safeEscape(globalClosedDates[targetDate])})`); return; }
 
       const name = document.getElementById('cust-name').value.trim();
       const phone = document.getElementById('cust-phone').value.trim();
@@ -884,17 +927,16 @@
       const selectedTables = [];
       document.querySelectorAll('input[name="selected-tables"]:checked').forEach(cb => selectedTables.push(cb.value));
 
-      if (!targetDate) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกวันที่จองด้วย!'); return; }
-      if (!name) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณากรอกชื่อลูกค้าก่อน!'); return; }
-      if (selectedTables.length === 0) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกโต๊ะอย่างน้อย 1 โต๊ะ!'); return; }
-      if (!timeVal) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาระบุเวลาจอง!'); return; }
+      if (!targetDate) { await safeModal('❌ แจ้งเตือน', 'กรุณาเลือกวันที่จองด้วย!'); return; }
+      if (!name) { await safeModal('❌ แจ้งเตือน', 'กรุณากรอกชื่อลูกค้าก่อน!'); return; }
+      if (selectedTables.length === 0) { await safeModal('❌ แจ้งเตือน', 'กรุณาเลือกโต๊ะอย่างน้อย 1 โต๊ะ!'); return; }
+      if (!timeVal) { await safeModal('❌ แจ้งเตือน', 'กรุณาระบุเวลาจอง!'); return; }
 
-      // ⛔ บล็อกการจองที่อยู่นอกเวลาเปิด-ปิดของวันนั้นๆ
       const hoursCheck = isTimeWithinStoreHours(targetDate, timeVal);
       if (!hoursCheck.valid) {
         const lunchText = hoursCheck.lunchHours ? `Lunch: ${hoursCheck.lunchHours.openTime} - ${hoursCheck.lunchHours.closeTime}` : 'Lunch: ปิด';
         const dinnerText = hoursCheck.dinnerHours ? `Dinner: ${hoursCheck.dinnerHours.openTime} - ${hoursCheck.dinnerHours.closeTime}` : 'Dinner: ปิด';
-        await window.showAppModal(
+        await safeModal(
           '⛔ ไม่สามารถบันทึกการจองได้',
           `เวลา <b>${timeVal} น.</b> ของวันที่ <b>${targetDate}</b> อยู่นอกเวลาเปิดให้บริการ<br><br><b>เวลาเปิดทำการของวันนี้:</b><br>• ${lunchText}<br>• ${dinnerText}`
         );
@@ -905,7 +947,7 @@
       const overlapCheck = checkOverlap(selectedTables, newStartMin, targetDate);
 
       if (overlapCheck.isOverlap) {
-        await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถจองได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})<br>ติดจองช่วง 90 นาทีอยู่`);
+        await safeModal('❌ แจ้งเตือน', `ไม่สามารถจองได้! เวลาชนกับคิวของ "${safeEscape(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})<br>ติดจองช่วง 90 นาทีอยู่`);
         return;
       }
 
@@ -921,8 +963,8 @@
         
         document.querySelectorAll('input[name="selected-tables"]').forEach(cb => cb.checked = false);
 
-        await window.showAppModal('✅ สำเร็จ', `บันทึกคิวจองเรียบร้อยแล้ว<br>วันที่: ${targetDate}`);
-      } catch (err) { console.error(err); await window.showAppModal('❌ แจ้งเตือน', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่');}
+        await safeModal('✅ สำเร็จ', `บันทึกคิวจองเรียบร้อยแล้ว<br>วันที่: ${targetDate}`);
+      } catch (err) { console.error(err); await safeModal('❌ แจ้งเตือน', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่');}
     };
 
     function renderAll() {
@@ -932,7 +974,7 @@
       if (isMonday(selectedDate)) {
         closedBanner.style.display = 'block'; closedBanner.innerHTML = '⛔ ร้านหยุดทุกวันจันทร์';
       } else if (globalClosedDates[selectedDate]) {
-        closedBanner.style.display = 'block'; closedBanner.innerHTML = `⛔ ร้านปิดทำการพิเศษวันที่ ${selectedDate} (${window.escapeHTML(globalClosedDates[selectedDate])})`;
+        closedBanner.style.display = 'block'; closedBanner.innerHTML = `⛔ ร้านปิดทำการพิเศษวันที่ ${selectedDate} (${safeEscape(globalClosedDates[selectedDate])})`;
       } else {
         closedBanner.style.display = 'none';
       }
@@ -993,8 +1035,8 @@
             const bStart = timeToMinutes(b.bookingTime); const bEnd = bStart + 90;
             if (bStart > lastCheckMin) { scheduleHTML += `<div style="color: #475569; font-size: 11px;">🟢 ว่าง: ${minutesToTime(lastCheckMin)} - ${b.bookingTime}</div>`; }
             
-            let phoneInfo = b.phone ? ` | 📞 ${window.escapeHTML(b.phone)}` : '';
-            scheduleHTML += `<div style="color: #1e293b; font-weight: bold; font-size: 12px; margin-top: 2px;">👤 ${window.escapeHTML(b.customerName)} (${b.pax} Pax)</div>`;
+            let phoneInfo = b.phone ? ` | 📞 ${safeEscape(b.phone)}` : '';
+            scheduleHTML += `<div style="color: #1e293b; font-weight: bold; font-size: 12px; margin-top: 2px;">👤 ${safeEscape(b.customerName)} (${b.pax} Pax)</div>`;
             scheduleHTML += `<div style="color: #64748b; font-size: 11px;">🟠 ไม่ว่าง: ${b.bookingTime} - ${minutesToTime(bEnd)} น.${phoneInfo}</div>`;
             lastCheckMin = Math.max(lastCheckMin, bEnd);
 
@@ -1003,8 +1045,8 @@
             cardsHtml += `
               <div class="timeline-card" draggable="true" ondragstart="event.dataTransfer.setData('timelineBookingId', '${b.id}')" title="ลากเพื่อย้ายโต๊ะ">
                 <div style="font-size: 11px; color: #cbd5e1;">⏰ ${b.bookingTime} - ${minutesToTime(bEnd)} น.${combinedBadge}</div>
-                <div style="font-size: 13px;">${window.escapeHTML(b.customerName)} (${b.pax} Pax)${phoneInfo}</div>
-                ${b.note ? `<div style="font-size: 11px; opacity: 0.9;">📝 ${window.escapeHTML(b.note)}</div>` : ''}
+                <div style="font-size: 13px;">${safeEscape(b.customerName)} (${b.pax} Pax)${phoneInfo}</div>
+                ${b.note ? `<div style="font-size: 11px; opacity: 0.9;">📝 ${safeEscape(b.note)}</div>` : ''}
               </div>
             `;
           });
@@ -1062,8 +1104,8 @@
           const docId = data.id; 
           const status = data.status || 'upcoming'; 
           const hasAssigned = data.assignedTables && data.assignedTables.length > 0;
-          const phoneText = data.phone ? ` | 📞 ${window.escapeHTML(data.phone)}` : '';
-          const safeName = window.escapeHTML(data.customerName);
+          const phoneText = data.phone ? ` | 📞 ${safeEscape(data.phone)}` : '';
+          const safeName = safeEscape(data.customerName);
 
           if (status !== 'left' && status !== 'noshow' && status !== 'canceled') {
             const totalItem = document.createElement('div'); totalItem.style.cssText = "padding: 5px; border-bottom: 1px solid #1e293b; font-size: 11px;";
@@ -1135,11 +1177,11 @@
                 chip.addEventListener('click', async (e) => {
                   e.stopPropagation();
                   let msg = `🔵 ข้อมูลโต๊ะ ${tName} (Partial Seated)<br>👤 ลูกค้า: ${safeName} (${data.pax} Pax)<br>⏰ เวลาจอง: ${data.bookingTime} น.<br>⏱️ นั่งรอเพื่อนมาแล้ว ${seatedMins} นาที<br><br>เลือกดำเนินการ:`;
-                  let res = await window.showAppModal('🔵 ลูกค้ามาก่อนบางส่วน', msg, true, null, { label: '✅ ครบแล้ว (Seated)', value: 'complete_seat' });
+                  let res = await safeModal('🔵 ลูกค้ามาก่อนบางส่วน', msg, true, null, { label: '✅ ครบแล้ว (Seated)', value: 'complete_seat' });
                   if (res.success && res.action === 'complete_seat') {
                     window.completePartialSeating(docId);
                   } else if (res.success && res.action === 'ok') {
-                    let confirmBill = await window.showAppModal('💵 เช็คบิล', `ต้องการเช็คบิล / ให้คุณ ${safeName} ลุกจากโต๊ะ ${tName} ใช่หรือไม่?`, true);
+                    let confirmBill = await safeModal('💵 เช็คบิล', `ต้องการเช็คบิล / ให้คุณ ${safeName} ลุกจากโต๊ะ ${tName} ใช่หรือไม่?`, true);
                     if (confirmBill.success) window.updateStatus(docId, 'left');
                   }
                 });
@@ -1186,7 +1228,7 @@
                   realTimeMsg += `⏱️ เวลานั่งจริง: นั่งมาแล้ว ${seatedMins} นาที<br><br>`;
                   realTimeMsg += `ต้องการเช็คบิล / ให้ลูกค้าลุกจากโต๊ะนี้ใช่ไหม?`;
 
-                  let res = await window.showAppModal('💵 เช็คบิล', realTimeMsg, true);
+                  let res = await safeModal('💵 เช็คบิล', realTimeMsg, true);
                   if (res.success) { window.updateStatus(docId, 'left'); }
                 });
                 box.appendChild(chip);
@@ -1229,9 +1271,9 @@
       let chosenStatus = forceMode;
 
       if (!chosenStatus) {
-        let confirmSeat = await window.showAppModal(
+        let confirmSeat = await safeModal(
           '🪑 ยืนยันการจัดโต๊ะ',
-          `ต้องการให้คุณ <b>${window.escapeHTML(targetBooking.customerName)}</b> (${targetBooking.pax} Pax) นั่งที่โต๊ะ <b>${tableNamesArr.join(', ')}</b><br><br>เลือกรูปแบบการเข้าโต๊ะ:`,
+          `ต้องการให้คุณ <b>${safeEscape(targetBooking.customerName)}</b> (${targetBooking.pax} Pax) นั่งที่โต๊ะ <b>${tableNamesArr.join(', ')}</b><br><br>เลือกรูปแบบการเข้าโต๊ะ:`,
           true,
           null,
           { label: '🔵 Partial Seated (มาก่อนบางส่วน)', value: 'partial_seated' }
@@ -1251,7 +1293,7 @@
       };
 
       if (diffMins > 15 && targetBooking.status !== 'seated' && targetBooking.status !== 'partial_seated') {
-        let resTime = await window.showAppModal('🕒 แจ้งเตือนเวลา', `ลูกค้ามาถึงก่อนเวลาจอง (${targetBooking.bookingTime} น.) ตั้ง ${diffMins} นาที<br><br>ต้องการเลื่อนเวลาเริ่มนับรอบเป็น ${currentTimeStr} น. เลยหรือไม่?`, true);
+        let resTime = await safeModal('🕒 แจ้งเตือนเวลา', `ลูกค้ามาถึงก่อนเวลาจอง (${targetBooking.bookingTime} น.) ตั้ง ${diffMins} นาที<br><br>ต้องการเลื่อนเวลาเริ่มนับรอบเป็น ${currentTimeStr} น. เลยหรือไม่?`, true);
         if (resTime.success) { updatePayload.bookingTime = currentTimeStr; }
       }
       try { await setDoc(doc(db, "cher_thai_restaurant_system", docId), updatePayload, { merge: true }); } catch (err) { console.error(err); }
@@ -1310,7 +1352,7 @@
             const startMin = timeToMinutes(targetBooking.bookingTime);
             const overlapCheck = checkOverlap(tablesToSeat, startMin, viewDatePicker.value, bookingId);
             if (overlapCheck.isOverlap) {
-              await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถลงโต๊ะได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`);
+              await safeModal('❌ แจ้งเตือน', `ไม่สามารถลงโต๊ะได้! เวลาชนกับคิวของ "${safeEscape(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`);
               return;
             }
             window.seatCustomer(bookingId, tablesToSeat, targetStatus);
@@ -1336,17 +1378,17 @@
         if (e.target.classList.contains('table-occupant-chip')) return;
         const layoutDate = viewDatePicker.value;
 
-        if (isMonday(layoutDate)) { await window.showAppModal('❌ แจ้งเตือน', 'ร้านหยุดทุกวันจันทร์ ไม่สามารถรับ Walk-in ได้'); return; }
-        if (globalClosedDates[layoutDate]) { await window.showAppModal('❌ แจ้งเตือน', `วันที่ ${layoutDate} ร้านปิดทำการพิเศษ ไม่สามารถรับ Walk-in ได้`); return; }
+        if (isMonday(layoutDate)) { await safeModal('❌ แจ้งเตือน', 'ร้านหยุดทุกวันจันทร์ ไม่สามารถรับ Walk-in ได้'); return; }
+        if (globalClosedDates[layoutDate]) { await safeModal('❌ แจ้งเตือน', `วันที่ ${layoutDate} ร้านปิดทำการพิเศษ ไม่สามารถรับ Walk-in ได้`); return; }
 
         const now = new Date();
         const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
         if (!isTableFree(tName, layoutDate, currentTimeStr)) {
-          await window.showAppModal('❌ แจ้งเตือน', `โต๊ะ ${tName} ไม่ว่างในขณะนี้ (มีคิวใช้งาน หรือมีจองทับซ้อน)`); return;
+          await safeModal('❌ แจ้งเตือน', `โต๊ะ ${tName} ไม่ว่างในขณะนี้ (มีคิวใช้งาน หรือมีจองทับซ้อน)`); return;
         }
 
-        let resPax = await window.showAppModal('🚶‍♂️ รับลูกค้า Walk-in', `โต๊ะ <b>${tName}</b><br><br>กรุณาระบุจำนวนลูกค้า (Pax):`, true, 'number');
+        let resPax = await safeModal('🚶‍♂️ รับลูกค้า Walk-in', `โต๊ะ <b>${tName}</b><br><br>กรุณาระบุจำนวนลูกค้า (Pax):`, true, 'number');
         if (!resPax.success || !resPax.value) return;
         let pax = parseInt(resPax.value); if (isNaN(pax) || pax <= 0) return;
 
@@ -1357,12 +1399,12 @@
           let merged = false;
           for (let adj of adjTables) {
             if (isTableFree(adj, layoutDate, currentTimeStr)) {
-              let resMerge = await window.showAppModal('⚠️ จำนวนคนเกินขนาดโต๊ะ', `ลูกค้า ${pax} คน แต่โต๊ะ ${tName} นั่งได้สูงสุด ${currentCap} คน<br><br>ต้องการ <b>รวมโต๊ะกับโต๊ะ ${adj}</b> ที่กำลังว่างอยู่ด้วยหรือไม่?`, true);
+              let resMerge = await safeModal('⚠️ จำนวนคนเกินขนาดโต๊ะ', `ลูกค้า ${pax} คน แต่โต๊ะ ${tName} นั่งได้สูงสุด ${currentCap} คน<br><br>ต้องการ <b>รวมโต๊ะกับโต๊ะ ${adj}</b> ที่กำลังว่างอยู่ด้วยหรือไม่?`, true);
               if (resMerge.success) { selectedTables.push(adj); merged = true; break; }
             }
           }
           if (!merged) {
-            let force = await window.showAppModal('⚠️ ยืนยันการจัดโต๊ะ', `ไม่พบโต๊ะว่างข้างเคียง หรือคุณปฏิเสธการรวมโต๊ะ<br>ยืนยันที่จะให้ลูกค้า ${pax} คน นั่งเบียดที่โต๊ะ ${tName} ใช่หรือไม่?`, true);
+            let force = await safeModal('⚠️ ยืนยันการจัดโต๊ะ', `ไม่พบโต๊ะว่างข้างเคียง หรือคุณปฏิเสธการรวมโต๊ะ<br>ยืนยันที่จะให้ลูกค้า ${pax} คน นั่งเบียดที่โต๊ะ ${tName} ใช่หรือไม่?`, true);
             if (!force.success) return;
           }
         }
@@ -1371,8 +1413,8 @@
           await addDoc(collection(db, "cher_thai_restaurant_system"), {
             bookingDate: layoutDate, tableNames: selectedTables, customerName: "Walk-in", phone: "", pax: pax.toString(), bookingTime: currentTimeStr, note: "Walk-in ด่วน", assignedTables: selectedTables, status: 'seated', seatedTimestamp: Date.now(), timestamp: Date.now()
           });
-          await window.showAppModal('✅ สำเร็จ', `รับลูกค้า Walk-in นั่งโต๊ะ ${selectedTables.join(', ')} เริ่มจับเวลาแล้ว`);
-        } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูล Walk-in ได้'); }
+          await safeModal('✅ สำเร็จ', `รับลูกค้า Walk-in นั่งโต๊ะ ${selectedTables.join(', ')} เริ่มจับเวลาแล้ว`);
+        } catch (err) { console.error(err); await safeModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูล Walk-in ได้'); }
       });
 
       box.addEventListener('dragover', (e) => e.preventDefault());
@@ -1385,7 +1427,7 @@
             const startMin = timeToMinutes(targetBooking.bookingTime);
             const overlapCheck = checkOverlap(tablesToAssign, startMin, viewDatePicker.value, bookingId);
             
-            if (overlapCheck.isOverlap) { await window.showAppModal('❌ แจ้งเตือน', `ไม่สามารถวางที่โต๊ะนี้ได้! เวลาชนกับคิวของ "${window.escapeHTML(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`); return; }
+            if (overlapCheck.isOverlap) { await safeModal('❌ แจ้งเตือน', `ไม่สามารถวางที่โต๊ะนี้ได้! เวลาชนกับคิวของ "${safeEscape(overlapCheck.conflictCustomer)}" (${overlapCheck.conflictTime})`); return; }
             window.seatCustomer(bookingId, tablesToAssign);
           }
         }
@@ -1394,25 +1436,25 @@
 
     window.saveStoreClosureFromPage = async function() {
       const startDate = document.getElementById('closure-page-start').value; const endDate = document.getElementById('closure-page-end').value; const reason = document.getElementById('closure-page-reason').value.trim() || "ปิดร้านพิเศษ";
-      if (!startDate || !endDate) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณาเลือกวันที่เริ่มต้นและวันที่สิ้นสุดให้ครบถ้วน'); return; }
+      if (!startDate || !endDate) { await safeModal('❌ แจ้งเตือน', 'กรุณาเลือกวันที่เริ่มต้นและวันที่สิ้นสุดให้ครบถ้วน'); return; }
       try {
         const start = new Date(startDate); const end = new Date(endDate);
-        if (start > end) { await window.showAppModal('❌ แจ้งเตือน', 'วันที่สิ้นสุดต้องมากกว่าหรือเท่ากับวันที่เริ่มต้น'); return; }
+        if (start > end) { await safeModal('❌ แจ้งเตือน', 'วันที่สิ้นสุดต้องมากกว่าหรือเท่ากับวันที่เริ่มต้น'); return; }
         let current = new Date(start);
         while (current <= end) {
           const dateStr = current.toISOString().split('T')[0];
           await setDoc(doc(db, "cher_thai_store_closures", dateStr), { date: dateStr, reason: reason, timestamp: Date.now() });
           current.setDate(current.getDate() + 1);
         }
-        await window.showAppModal('✅ สำเร็จ', `บันทึกช่วงเวลาปิดร้านตั้งแต่วันที่ ${startDate} ถึง ${endDate} เรียบร้อยแล้ว`);
-      } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง'); }
+        await safeModal('✅ สำเร็จ', `บันทึกช่วงเวลาปิดร้านตั้งแต่วันที่ ${startDate} ถึง ${endDate} เรียบร้อยแล้ว`);
+      } catch (err) { console.error(err); await safeModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง'); }
     };
 
     window.reopenStore = async function(dateStr) {
-      let res = await window.showAppModal('🔓 ยืนยันเปิดร้าน', `ต้องการยกเลิกการปิดร้านวันที่ ${dateStr} ใช่หรือไม่?`, true);
+      let res = await safeModal('🔓 ยืนยันเปิดร้าน', `ต้องการยกเลิกการปิดร้านวันที่ ${dateStr} ใช่หรือไม่?`, true);
       if (res.success) {
-        try { await deleteDoc(doc(db, "cher_thai_store_closures", dateStr)); await window.showAppModal('✅ สำเร็จ', `เปิดทำการร้านวันที่ ${dateStr} ตามปกติเรียบร้อยแล้ว`); } 
-        catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถดำเนินการได้ กรุณาลองใหม่อีกครั้ง'); }
+        try { await deleteDoc(doc(db, "cher_thai_store_closures", dateStr)); await safeModal('✅ สำเร็จ', `เปิดทำการร้านวันที่ ${dateStr} ตามปกติเรียบร้อยแล้ว`); } 
+        catch (err) { console.error(err); await safeModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถดำเนินการได้ กรุณาลองใหม่อีกครั้ง'); }
       }
     };
 
@@ -1451,9 +1493,9 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><b>${b.bookingDate || '-'}</b></td><td><b>${b.bookingTime || '-'}</b></td><td><b>${window.escapeHTML(b.customerName) || '-'}</b></td><td>${window.escapeHTML(b.phone) || '-'}</td>
+          <td><b>${b.bookingDate || '-'}</b></td><td><b>${b.bookingTime || '-'}</b></td><td><b>${safeEscape(b.customerName) || '-'}</b></td><td>${safeEscape(b.phone) || '-'}</td>
           <td style="text-align: center;"><span style="color: #334155; font-weight: bold;">มา ${totalVisits} ครั้ง</span> ${totalCanceled > 0 ? `<span style="color: #475569; font-weight: bold;"> (แคนเซิล ${totalCanceled})</span>` : ''}</td>
-          <td style="text-align: center;">${b.pax || '-'}</td><td><b>${assignedTableText}</b></td><td>${window.escapeHTML(b.note) || '-'}</td><td>${statusMap[b.status] || '🟡 รอเข้าร้าน'}</td>
+          <td style="text-align: center;">${b.pax || '-'}</td><td><b>${assignedTableText}</b></td><td>${safeEscape(b.note) || '-'}</td><td>${statusMap[b.status] || '🟡 รอเข้าร้าน'}</td>
           <td style="text-align: center; white-space: nowrap;">
             <button onclick="window.updateCustomerStatusFromReport('${docId}', 'confirmed')" class="sr-btn sr-btn-confirm" title="คอนเฟิมคิว">Confirm</button>
             <button onclick="window.openScoreBar('${docId}')" class="sr-btn sr-btn-edit" title="แก้ไขข้อมูลด่วน">Edit</button>
@@ -1480,31 +1522,31 @@
 
       const newName = document.getElementById('edit-cust-name').value.trim(); const newPhone = document.getElementById('edit-cust-phone').value.trim(); const rawTime = document.getElementById('edit-cust-time').value.trim(); const newPax = document.getElementById('edit-cust-pax').value.trim(); const newTablesInput = document.getElementById('edit-cust-tables').value.trim();
 
-      if (!newName || !rawTime || !newPax || !newTablesInput) { await window.showAppModal('❌ แจ้งเตือน', 'กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
+      if (!newName || !rawTime || !newPax || !newTablesInput) { await safeModal('❌ แจ้งเตือน', 'กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
 
       let cleanInput = rawTime.replace(/[^0-9]/g, ''); let newTime = "";
       if (cleanInput.length === 4) { newTime = `${cleanInput.substring(0, 2)}:${cleanInput.substring(2, 4)}`; } 
-      else { await window.showAppModal('❌ แจ้งเตือน', 'รูปแบบเวลาไม่ถูกต้อง! กรุณากรอก 4 หลัก เช่น 1830'); return; }
+      else { await safeModal('❌ แจ้งเตือน', 'รูปแบบเวลาไม่ถูกต้อง! กรุณากรอก 4 หลัก เช่น 1830'); return; }
 
       const newTablesArr = newTablesInput.split(',').map(s => s.trim()).filter(s => s !== "");
       for (let t of newTablesArr) {
-        if (!isTableFree(t, targetBooking.bookingDate, newTime, docId)) { await window.showAppModal('❌ แจ้งเตือน', `โต๊ะ ${t} ไม่ว่างในช่วงเวลา ${newTime} น. มีคิวจองทับซ้อนอยู่`); return; }
+        if (!isTableFree(t, targetBooking.bookingDate, newTime, docId)) { await safeModal('❌ แจ้งเตือน', `โต๊ะ ${t} ไม่ว่างในช่วงเวลา ${newTime} น. มีคิวจองทับซ้อนอยู่`); return; }
       }
 
       try {
         await setDoc(doc(db, "cher_thai_restaurant_system", docId), { customerName: newName, phone: newPhone, bookingTime: newTime, pax: newPax, tableNames: newTablesArr, assignedTables: newTablesArr }, { merge: true });
-        await window.showAppModal('✅ สำเร็จ', 'บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว'); document.getElementById('inline-score-bar').style.display = 'none'; window.renderCustomerTable();
-      } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้'); }
+        await safeModal('✅ สำเร็จ', 'บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว'); document.getElementById('inline-score-bar').style.display = 'none'; window.renderCustomerTable();
+      } catch (err) { console.error(err); await safeModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้'); }
     };
 
     window.promptDeleteCustomerRecord = async function() {
-      let res = await window.showAppModal('🔒 ยืนยันรหัสผ่านผู้จัดการ', 'กรุณากรอกรหัสผ่านเพื่อลบข้อมูลคิวนี้:', true, 'password');
+      let res = await safeModal('🔒 ยืนยันรหัสผ่านผู้จัดการ', 'กรุณากรอกรหัสผ่านเพื่อลบข้อมูลคิวนี้:', true, 'password');
       if (res.success && res.value === "0000") {
         const docId = document.getElementById('edit-doc-id').value; if (!docId) return;
         try {
-          await deleteDoc(doc(db, "cher_thai_restaurant_system", docId)); await window.showAppModal('✅ สำเร็จ', 'ลบข้อมูลคิวลูกค้าออกจากระบบเรียบร้อยแล้ว'); document.getElementById('inline-score-bar').style.display = 'none'; window.renderCustomerTable();
-        } catch (err) { console.error(err); await window.showAppModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้ กรุณาลองใหม่อีกครั้ง'); }
-      } else if (res.success) { await window.showAppModal('❌ แจ้งเตือน', 'รหัสผ่านไม่ถูกต้อง'); }
+          await deleteDoc(doc(db, "cher_thai_restaurant_system", docId)); await safeModal('✅ สำเร็จ', 'ลบข้อมูลคิวลูกค้าออกจากระบบเรียบร้อยแล้ว'); document.getElementById('inline-score-bar').style.display = 'none'; window.renderCustomerTable();
+        } catch (err) { console.error(err); await safeModal('❌ เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้ กรุณาลองใหม่อีกครั้ง'); }
+      } else if (res.success) { await safeModal('❌ แจ้งเตือน', 'รหัสผ่านไม่ถูกต้อง'); }
     };
 
     window.updateCustomerStatusFromReport = async function(docId, newStatus) {
@@ -1525,7 +1567,7 @@
       closures.sort((a, b) => a.date.localeCompare(b.date));
 
       if (closures.length === 0) { closureListBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #94a3b8;">ไม่มีรายการ</td></tr>'; } 
-      else { closures.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = `<td><b>${c.date}</b></td><td>${window.escapeHTML(c.reason)}</td><td style="text-align: center;"><button onclick="window.reopenStore('${c.date}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">ลบ/เปิด</button></td>`; closureListBody.appendChild(tr); }); }
+      else { closures.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = `<td><b>${c.date}</b></td><td>${safeEscape(c.reason)}</td><td style="text-align: center;"><button onclick="window.reopenStore('${c.date}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">ลบ/เปิด</button></td>`; closureListBody.appendChild(tr); }); }
       renderAll();
     });
 
